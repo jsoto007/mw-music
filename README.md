@@ -19,7 +19,7 @@ npm run build    # production build in dist/
 - `src/index.css`: brand colors (black, gold, silver), fonts and animations.
 - `public/images/`: web-sized photos and the logo.
 - `public/video/portfolio/`: the portfolio clips and their poster images. Add or reorder them in `videos` in `src/content.js`.
-- `public/video/`: the looping hero video (`hero.mp4` for desktop, `hero-mobile.mp4` for phones), cut from the uploaded concert clip with no audio.
+- `public/video/hero/`: the short, muted clips the hero crossfades between (desktop and `-mobile` versions, plus posters). Add, remove or reorder them in `heroClips` in `src/content.js`.
 
 ## To confirm before launch (from the web brief)
 

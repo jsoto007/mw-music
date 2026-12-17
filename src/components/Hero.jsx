@@ -1,32 +1,56 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { heroClips } from '../content'
 
 export default function Hero({ t }) {
-  const videoRef = useRef(null)
+  const [active, setActive] = useState(0)
+  const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [mobile] = useState(() => window.innerWidth < 768)
+  const refs = useRef([])
 
-  // Load the smaller file on phones and skip the video for reduced-motion users.
+  // Play the active clip from the start; pause the others. Each clip advances to the next when it ends.
   useEffect(() => {
-    const v = videoRef.current
-    if (!v || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    v.src = window.innerWidth < 768 ? '/video/hero-mobile.mp4' : '/video/hero.mp4'
-    v.play().catch(() => {})
-  }, [])
+    if (reduced) return
+    refs.current.forEach((v, i) => {
+      if (!v) return
+      if (i === active) {
+        v.currentTime = 0
+        v.play().catch(() => {})
+      } else {
+        v.pause()
+      }
+    })
+  }, [active, reduced])
+
+  // Safety net: move on even if a clip stalls or autoplay is blocked.
+  useEffect(() => {
+    if (reduced) return
+    const id = setTimeout(() => setActive((a) => (a + 1) % heroClips.length), (heroClips[active].seconds + 3) * 1000)
+    return () => clearTimeout(id)
+  }, [active, reduced])
+
+  const next = () => setActive((a) => (a + 1) % heroClips.length)
+  // Only download the clip on screen and the one after it.
+  const shouldLoad = (i) => !reduced && (i === active || i === (active + 1) % heroClips.length)
 
   return (
     <section id="top" className="relative isolate flex min-h-[100svh] items-end overflow-hidden">
-      {/* Background concert video (muted, looping). Falls back to the poster image. */}
+      {/* Background: concert clips that crossfade from one to the next. */}
       <div className="absolute inset-0 -z-20 overflow-hidden bg-ink">
-        <video
-          ref={videoRef}
-          className="h-full w-full scale-105 object-cover"
-          poster="/images/hero-poster.jpg"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-        />
+        {heroClips.map((clip, i) => (
+          <video
+            key={clip.src}
+            ref={(el) => (refs.current[i] = el)}
+            src={shouldLoad(i) ? (mobile ? clip.mobile : clip.src) : undefined}
+            poster={clip.poster}
+            muted
+            playsInline
+            preload={shouldLoad(i) ? 'auto' : 'none'}
+            onEnded={i === active ? next : undefined}
+            aria-hidden="true"
+            className={`absolute inset-0 h-full w-full scale-105 object-cover transition-opacity duration-[1500ms] ease-in-out ${i === active ? 'opacity-100' : 'opacity-0'}`}
+          />
+        ))}
       </div>
       {/* Overlays: darken, vignette and fade to page */}
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/45 to-ink/25" />
@@ -69,6 +93,29 @@ export default function Hero({ t }) {
           ))}
         </dl>
       </div>
+
+      {/* Clip indicators: show which clip is playing; click to jump to one. */}
+      {!reduced && (
+        <div className="absolute bottom-7 left-1/2 hidden -translate-x-1/2 gap-2 lg:flex">
+          {heroClips.map((clip, i) => (
+            <button
+              key={clip.src}
+              onClick={() => setActive(i)}
+              aria-label={`Video ${i + 1}`}
+              aria-current={i === active}
+              className="group h-6 py-2.5"
+            >
+              <span className="block h-1 w-10 overflow-hidden rounded-full bg-white/20">
+                <span
+                  key={i === active ? `on-${active}` : 'off'}
+                  className={`block h-full rounded-full bg-gold-400 ${i === active ? 'hero-progress' : 'w-0'}`}
+                  style={i === active ? { animationDuration: `${clip.seconds}s` } : undefined}
+                />
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Equalizer scroll cue */}
       <a href="#about" className="absolute bottom-6 right-6 hidden items-end gap-1 lg:flex" aria-label={t.hero.scroll}>
