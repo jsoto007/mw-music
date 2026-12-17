@@ -51,3 +51,15 @@ Locally (`npm run dev`) there's no Netlify, so sending shows the error message w
 - Each page sets its own title, description and Open Graph tags in the visitor's language (`pageMeta` in `src/content.js`, applied by `usePageMeta`).
 - `index.html` has Organization structured data (JSON-LD).
 - `npm run build` also writes `dist/sitemap.xml` and the absolute sitemap line in `robots.txt` (`scripts/sitemap.mjs`, using `SITE_URL`).
+
+## License
+
+Proprietary. This is a prototype prepared for sale: the code and design belong to the owner named in
+[LICENSE](LICENSE) and may not be used, hosted or copied without written authorization. The footer
+shows the same notice on every page (owner name in `PROTOTYPE_OWNER` in `src/content.js`).
+
+## Scroll performance
+
+- Lenis eases wheel and trackpad scrolling; touch scrolling stays native (`src/smoothScroll.js`).
+- The hero shrink animates only `transform` and `opacity` (no `clip-path`, no CSS filters on video), reads layout only on resize, and updates inside Lenis's frame.
+- Hidden videos are paused, blend modes and film grain are desktop-only, and the navbar has no backdrop blur on phones.

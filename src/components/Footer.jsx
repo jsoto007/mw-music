@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { INSTAGRAM_URL } from '../content'
+import { INSTAGRAM_URL, PROTOTYPE_OWNER } from '../content'
 
 export default function Footer({ t }) {
   return (
@@ -14,6 +14,7 @@ export default function Footer({ t }) {
           <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className="hover:text-gold-300">Instagram</a>
         </nav>
         <p className="text-xs text-white/35">© {new Date().getFullYear()} WM Music Entertainment Corp. · Bronx, New York. {t.footer.rights}</p>
+        <p className="text-[11px] text-white/30">{t.footer.prototype} {new Date().getFullYear()} {PROTOTYPE_OWNER}. {t.footer.prototypeTerms}</p>
       </div>
     </footer>
   )

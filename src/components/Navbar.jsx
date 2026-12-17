@@ -10,7 +10,7 @@ export default function Navbar({ t, lang, setLang }) {
   useEffect(() => setOpen(false), [pathname])
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40)
+    const onScroll = () => setScrolled(window.scrollY > 40) // React skips the render when the value is unchanged
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -39,7 +39,7 @@ export default function Navbar({ t, lang, setLang }) {
   )
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled || open ? 'bg-ink/85 backdrop-blur-xl border-b border-white/5' : 'bg-transparent'}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled || open ? 'bg-ink/95 border-b border-white/5 md:bg-ink/85 md:backdrop-blur-md' : 'bg-transparent'}`}>
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
         <Link to="/" className="flex items-center gap-3" aria-label={t.ui.home}>
           <img src="/images/logo.jpg" alt="" className="h-10 w-auto rounded-sm mix-blend-lighten" />
