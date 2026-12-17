@@ -271,14 +271,10 @@ export const videos = [
   { src: '/video/portfolio/teleprompter-booth.mp4', poster: '/video/portfolio/teleprompter-booth.jpg', title: { en: 'In the booth', es: 'En la cabina' }, full: true },
 ]
 
-// Hero background clips, played in order and crossfaded. `seconds` drives the progress bar.
-export const heroClips = [
-  { src: '/video/hero/arena.mp4', mobile: '/video/hero/arena-mobile.mp4', poster: '/video/hero/arena.jpg', seconds: 10 },
-  { src: '/video/hero/festival.mp4', mobile: '/video/hero/festival-mobile.mp4', poster: '/video/hero/festival.jpg', seconds: 8 },
-  { src: '/video/hero/performance.mp4', mobile: '/video/hero/performance-mobile.mp4', poster: '/video/hero/performance.jpg', seconds: 9 },
-  { src: '/video/hero/stadium.mp4', mobile: '/video/hero/stadium-mobile.mp4', poster: '/video/hero/stadium.jpg', seconds: 9 },
-  { src: '/video/hero/booth.mp4', mobile: '/video/hero/booth-mobile.mp4', poster: '/video/hero/booth.jpg', seconds: 6 },
-]
+// Hero background clips: a short cut from each uploaded video, played in order and crossfaded.
+// `seconds` drives the progress bar.
+const clip = (name) => ({ src: `/video/hero/${name}.mp4`, mobile: `/video/hero/${name}-mobile.mp4`, poster: `/video/hero/${name}.jpg`, seconds: 4 })
+export const heroClips = ['arena', 'dallas', 'festival', 'performance', 'stadium', 'booth'].map(clip)
 
 // Media for panels 2 and 3 of the scrolling hero story (panel 1 is the hero video itself).
 export const storyFrames = [

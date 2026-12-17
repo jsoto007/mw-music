@@ -72,7 +72,7 @@ export default function ScrollHero({ t }) {
       if (!v) return
       if (i === clip) { v.currentTime = 0; v.play().catch(() => {}) } else v.pause()
     })
-    const id = setTimeout(() => setClip((c) => (c + 1) % heroClips.length), (heroClips[clip].seconds + 3) * 1000)
+    const id = setTimeout(() => setClip((c) => (c + 1) % heroClips.length), (heroClips[clip].seconds + 2) * 1000)
     return () => clearTimeout(id)
   }, [clip, reduced])
   const nextClip = () => setClip((c) => (c + 1) % heroClips.length)
@@ -110,7 +110,7 @@ export default function ScrollHero({ t }) {
               preload={loadClip(i) ? 'auto' : 'none'}
               onEnded={i === clip ? nextClip : undefined}
               aria-hidden="true"
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1500ms] ${i === clip ? 'opacity-100' : 'opacity-0'}`}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${i === clip ? 'opacity-100' : 'opacity-0'}`}
             />
           ))}
           <div className={`absolute inset-0 bg-ink transition-opacity duration-700 ${inStory ? 'opacity-20' : 'opacity-55'}`} />
