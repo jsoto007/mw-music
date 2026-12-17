@@ -1,8 +1,9 @@
-import { useLang } from '../i18n'
+import { useLang, usePageMeta } from '../i18n'
 import MoreLink from '../components/MoreLink'
 
 export default function NotFound() {
   const { t } = useLang()
+  usePageMeta('notFound')
   return (
     <section className="flex min-h-[80vh] flex-col items-center justify-center px-6 pt-24 text-center">
       <p className="font-display text-[10rem] leading-none text-gold-gradient">404</p>

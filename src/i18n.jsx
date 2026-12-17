@@ -27,14 +27,28 @@ export function LangProvider({ children }) {
     setLangState(l)
   }
 
-  // Keep <html lang>, the tab title and the meta description in the current language.
   useEffect(() => {
     document.documentElement.lang = lang
-    document.title = t.meta.title
-    document.querySelector('meta[name="description"]')?.setAttribute('content', t.meta.description)
-  }, [lang, t])
+  }, [lang])
 
   return <LangContext.Provider value={{ lang, setLang, t }}>{children}</LangContext.Provider>
 }
 
 export const useLang = () => useContext(LangContext)
+
+const setMeta = (selector, value) => document.querySelector(selector)?.setAttribute('content', value)
+
+// Per-page <title>, description and Open Graph tags in the current language.
+// `key` is one of content[lang].pageMeta; null falls back to the site-wide meta.
+export function usePageMeta(key) {
+  const { t, lang } = useLang()
+  useEffect(() => {
+    const m = (key && t.pageMeta[key]) || t.meta
+    const description = m.description || t.meta.description
+    document.title = m.title
+    setMeta('meta[name="description"]', description)
+    setMeta('meta[property="og:title"]', m.title)
+    setMeta('meta[property="og:description"]', description)
+    setMeta('meta[property="og:locale"]', lang === 'es' ? 'es_US' : 'en_US')
+  }, [key, t, lang])
+}

@@ -5,10 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>WM Music Entertainment | Live Event Technical Production, New York</title>
     <meta name="description" content="WM Music Entertainment Corp. Two decades of experience in live sound, teleprompter operation and touring technical production. Bronx, New York." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="WM Music Entertainment" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="es_US" />
     <meta property="og:title" content="WM Music Entertainment" />
     <meta property="og:description" content="Two decades of experience. One passion. No limits." />
     <meta property="og:image" content="/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0a0a0a" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "WM Music Entertainment Corp.",
+        "description": "Live event technical production, professional audio, teleprompter operation and touring technical support.",
+        "slogan": "Two decades of experience. One passion. No limits.",
+        "logo": "/images/logo.jpg",
+        "foundingDate": "2016",
+        "founder": { "@type": "Person", "name": "Wilfredo Medina" },
+        "address": { "@type": "PostalAddress", "addressLocality": "Bronx", "addressRegion": "NY", "postalCode": "10452", "addressCountry": "US" },
+        "areaServed": "Worldwide",
+        "knowsLanguage": ["en", "es"],
+        "sameAs": ["https://www.instagram.com/medinawilfredo/"]
+      }
+    </script>
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,6 +37,17 @@
     <link rel="preload" as="image" href="/video/hero/booth.jpg" />
   </head>
   <body class="bg-ink text-white antialiased">
+    <!-- Netlify Forms detects this static copy of the quote form at deploy time (the React form posts to it). -->
+    <form name="quote-request" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <input type="tel" name="phone" />
+      <input type="text" name="date" />
+      <input type="text" name="event" />
+      <textarea name="message"></textarea>
+      <input type="text" name="language" />
+      <input name="bot-field" />
+    </form>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
