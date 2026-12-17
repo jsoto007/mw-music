@@ -274,7 +274,7 @@ export const videos = [
 // Hero background clips: a short cut from each uploaded video, played in order and crossfaded.
 // `seconds` drives the progress bar.
 const clip = (name) => ({ src: `/video/hero/${name}.mp4`, mobile: `/video/hero/${name}-mobile.mp4`, poster: `/video/hero/${name}.jpg`, seconds: 4 })
-export const heroClips = ['arena', 'dallas', 'festival', 'performance', 'stadium', 'booth'].map(clip)
+export const heroClips = ['booth', 'festival', 'arena', 'dallas', 'performance', 'stadium'].map(clip)
 
 // Media for panels 2 and 3 of the scrolling hero story (panel 1 is the hero video itself).
 export const storyFrames = [
