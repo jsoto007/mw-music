@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { heroClips, storyFrames } from '../content'
+import { getLenis } from '../smoothScroll'
 
 // Scroll-driven hero. The section is several screens tall with a sticky viewport inside:
 //  1. Intro: full-screen video (crossfading between clips) with the headline and CTAs.
@@ -12,6 +13,8 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 export default function ScrollHero({ t }) {
   const sectionRef = useRef(null)
   const frameRef = useRef(null)
+  const innerRef = useRef(null)
+  const storyVideoRefs = useRef({})
   const introRef = useRef(null)
   const decorRef = useRef(null)
   const videoRefs = useRef([])
@@ -22,59 +25,93 @@ export default function ScrollHero({ t }) {
   const [mobile] = useState(() => window.innerWidth < 768)
   const panels = t.story.panels
 
-  // Scroll progress drives the shrink (written straight to the DOM) and the active panel (state).
+  // Scroll progress drives the shrink and the active panel. Only compositor-friendly properties
+  // (transform, opacity) change per frame, layout is measured once (and on resize), and React
+  // state is only touched when the panel actually changes.
   useEffect(() => {
-    let raf = 0
-    const update = () => {
-      raf = 0
+    let top = 0, height = 1, vw = 1, vh = 1, last = { panel: -2, started: false, pe: '' }
+    const measure = () => {
       const el = sectionRef.current
       if (!el) return
-      const rect = el.getBoundingClientRect()
-      const vh = window.innerHeight
-      const vw = window.innerWidth
-      const p = clamp(-rect.top / (rect.height - vh))
+      top = el.getBoundingClientRect().top + window.scrollY
+      height = el.offsetHeight
+      vw = window.innerWidth
+      vh = window.innerHeight
+    }
+    const update = (y = window.scrollY) => {
+      const p = clamp((y - top) / (height - vh))
       const s = reduced ? (p > 0.02 ? 1 : 0) : clamp(p / INTRO_END)
       const e = 1 - Math.pow(1 - s, 3) // ease-out
 
-      // Card size at the end of the shrink.
+      // Card size at the end of the shrink. The frame is scaled down (and its content scaled back
+      // up by the inverse) instead of animating clip-path, so the browser never repaints the video.
       const cw = Math.min(vw * (mobile ? 0.72 : 0.38), 560)
       const ch = Math.min(vh * 0.66, cw * 1.25)
-      const x = ((vw - cw) / 2) * e
-      const yTop = ((vh - ch) / 2) * e
-      const radius = 4 * e
-      if (frameRef.current) frameRef.current.style.clipPath = `inset(${yTop}px ${x}px ${yTop}px ${x}px round ${radius}px)`
+      const sx = 1 - (1 - cw / vw) * e
+      const sy = 1 - (1 - ch / vh) * e
+      if (frameRef.current) frameRef.current.style.transform = `scale3d(${sx}, ${sy}, 1)`
+      if (innerRef.current) innerRef.current.style.transform = `scale3d(${1 / sx}, ${1 / sy}, 1)`
       if (introRef.current) {
         introRef.current.style.opacity = String(1 - clamp(s * 2.2))
-        introRef.current.style.transform = `translateY(${-60 * s}px)`
-        introRef.current.style.pointerEvents = s > 0.3 ? 'none' : 'auto'
+        introRef.current.style.transform = `translate3d(0, ${-60 * s}px, 0)`
+        const pe = s > 0.3 ? 'none' : 'auto'
+        if (pe !== last.pe) introRef.current.style.pointerEvents = last.pe = pe
       }
       if (decorRef.current) decorRef.current.style.opacity = String(e)
 
-      if (p > 0.01) setStarted(true)
+      if (p > 0.01 && !last.started) setStarted((last.started = true))
       const story = (p - INTRO_END) / (1 - INTRO_END)
-      setPanel(s < 0.98 ? -1 : Math.min(2, Math.floor(clamp(story, 0, 0.999) * 3)))
+      const next = s < 0.98 ? -1 : Math.min(2, Math.floor(clamp(story, 0, 0.999) * 3))
+      if (next !== last.panel) setPanel((last.panel = next))
     }
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
+
+    measure()
     update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    // With Lenis, update inside its animation frame (no one-frame lag); otherwise on native scroll.
+    const lenis = getLenis()
+    const onLenis = ({ scroll }) => update(scroll)
+    const onScroll = () => update()
+    if (lenis) lenis.on('scroll', onLenis)
+    else window.addEventListener('scroll', onScroll, { passive: true })
+    const onResize = () => { measure(); update() }
+    window.addEventListener('resize', onResize)
+    const ro = new ResizeObserver(onResize)
+    if (sectionRef.current) ro.observe(sectionRef.current)
     return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-      cancelAnimationFrame(raf)
+      if (lenis) lenis.off('scroll', onLenis)
+      else window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onResize)
+      ro.disconnect()
     }
   }, [reduced, mobile])
 
   // Hero clip rotation: play the active clip, advance when it ends (or after a safety timeout).
+  // The hero is hidden from panel 2 on, so pause it there to save decoding work while scrolling.
+  const heroVisible = panel <= 0
   useEffect(() => {
     if (reduced) return
     videoRefs.current.forEach((v, i) => {
       if (!v) return
-      if (i === clip) { v.currentTime = 0; v.play().catch(() => {}) } else v.pause()
+      if (i === clip && heroVisible) { v.play().catch(() => {}) } else v.pause()
     })
+    if (!heroVisible) return
     const id = setTimeout(() => setClip((c) => (c + 1) % heroClips.length), (heroClips[clip].seconds + 2) * 1000)
     return () => clearTimeout(id)
-  }, [clip, reduced])
+  }, [clip, reduced, heroVisible])
+  // Restart a clip from the beginning when it becomes the active one.
+  useEffect(() => {
+    const v = videoRefs.current[clip]
+    if (v) v.currentTime = 0
+  }, [clip])
+
+  // Only the story videos on screen play; the rest stay paused.
+  useEffect(() => {
+    Object.entries(storyVideoRefs.current).forEach(([key, v]) => {
+      if (!v) return
+      if (!reduced && started && Number(key.split('-')[0]) + 1 === panel) v.play().catch(() => {})
+      else v.pause()
+    })
+  }, [panel, started, reduced])
   const nextClip = () => setClip((c) => (c + 1) % heroClips.length)
   const loadClip = (i) => !reduced && (i === clip || i === (clip + 1) % heroClips.length)
 
@@ -93,12 +130,12 @@ export default function ScrollHero({ t }) {
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(217,169,58,.08),transparent_60%)]" />
         </div>
 
-        {/* The hero video. clip-path shrinks it into the panel-1 card. */}
+        {/* The hero video. Scaling the frame shrinks it into the panel-1 card. */}
         <div
           ref={frameRef}
-          className={`absolute inset-0 transition-opacity duration-700 ${panel > 0 ? 'opacity-0' : 'opacity-100'}`}
-          style={{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }}
+          className={`absolute inset-0 overflow-hidden transition-opacity duration-700 will-change-transform ${panel > 0 ? 'opacity-0' : 'opacity-100'}`}
         >
+          <div ref={innerRef} className="absolute inset-0 will-change-transform">
           {heroClips.map((c, i) => (
             <video
               key={c.src}
@@ -110,16 +147,18 @@ export default function ScrollHero({ t }) {
               preload={loadClip(i) ? 'auto' : 'none'}
               onEnded={i === clip ? nextClip : undefined}
               aria-hidden="true"
-              className={`absolute inset-0 h-full w-full scale-105 object-cover transition-[opacity,filter] duration-1000 ${inStory ? '[filter:blur(.6px)_saturate(.9)_contrast(1.05)]' : '[filter:blur(2px)_saturate(.85)_contrast(1.05)]'} ${i === clip ? 'opacity-100' : 'opacity-0'}`}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${i === clip ? 'opacity-100' : 'opacity-0'}`}
             />
           ))}
           {/* Layers between video and text: warm gold tint, dot screen, film grain, then a scrim. */}
-          <div className="absolute inset-0 bg-gold-600/25 mix-blend-color" />
+          {/* Blend modes over moving video are costly on phones, so phones get a plain tint and no grain. */}
+          <div className="absolute inset-0 bg-gold-600/15 md:bg-gold-600/25 md:mix-blend-color" />
           <div className="video-dots absolute inset-0 opacity-60" />
-          <div className="pointer-events-none absolute -inset-[10%] overflow-hidden"><div className="video-grain absolute inset-0 opacity-25" /></div>
+          <div className="pointer-events-none absolute -inset-[10%] hidden overflow-hidden md:block"><div className="video-grain absolute inset-0 opacity-25" /></div>
           <div className={`absolute inset-0 bg-ink transition-opacity duration-700 ${inStory ? 'opacity-15' : 'opacity-45'}`} />
           <div className={`absolute inset-0 transition-opacity duration-700 bg-[radial-gradient(ellipse_at_center,rgba(7,7,7,.55)_0%,rgba(7,7,7,.2)_45%,rgba(7,7,7,.85)_100%)] ${inStory ? 'opacity-0' : 'opacity-100'}`} />
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/90 to-transparent" />
+          </div>
         </div>
 
         {/* Story panels 2 and 3: two offset frames each */}
@@ -128,7 +167,7 @@ export default function ScrollHero({ t }) {
           return frames.map((f, fi) => (
             <div
               key={`${pi}-${fi}`}
-              className={`absolute overflow-hidden rounded-[4px] shadow-2xl shadow-black/60 transition-all duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] ${
+              className={`absolute overflow-hidden rounded-[4px] shadow-2xl shadow-black/60 transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] ${
                 fi === 0
                   ? 'left-[6%] top-[14%] h-[38vh] w-[52vw] md:left-[14%] md:top-[14%] md:h-[64vh] md:w-[26vw]'
                   : 'right-[6%] top-[46%] h-[34vh] w-[48vw] md:right-[15%] md:top-[23%] md:h-[58vh] md:w-[24vw]'
@@ -138,7 +177,7 @@ export default function ScrollHero({ t }) {
             >
               {f.video ? (
                 <>
-                  <video src={started && !reduced ? f.video : undefined} poster={f.poster} muted loop playsInline autoPlay preload="none" className="h-full w-full scale-105 object-cover [filter:blur(.5px)_saturate(.9)]" />
+                  <video ref={(el) => (storyVideoRefs.current[`${pi}-${fi}`] = el)} src={started && !reduced ? f.video : undefined} poster={f.poster} muted loop playsInline preload="none" className="h-full w-full object-cover" />
                   <div className="video-dots absolute inset-0 opacity-40" />
                   <div className="absolute inset-0 bg-gradient-to-t from-ink/40 to-transparent" />
                 </>
@@ -154,7 +193,7 @@ export default function ScrollHero({ t }) {
           {panels.map((p, pi) => (
             <div key={p.word} className="absolute inset-x-0 flex items-center justify-center">
               <span
-                className={`absolute left-6 hidden font-serif text-4xl italic text-white/85 transition-all duration-700 md:block lg:left-10 ${panel === pi ? 'translate-x-0 opacity-100' : '-translate-x-6 opacity-0'}`}
+                className={`absolute left-6 hidden font-serif text-4xl italic text-white/85 transition-[opacity,transform] duration-700 md:block lg:left-10 ${panel === pi ? 'translate-x-0 opacity-100' : '-translate-x-6 opacity-0'}`}
               >
                 {p.label}
               </span>
@@ -162,7 +201,7 @@ export default function ScrollHero({ t }) {
                 {[...p.word].map((ch, ci) => (
                   <span
                     key={ci}
-                    className={`inline-block transition-all duration-700 ease-[cubic-bezier(.2,.7,.2,1)] ${panel === pi ? 'translate-y-0 opacity-100' : 'translate-y-[40%] opacity-0'}`}
+                    className={`inline-block transition-[opacity,transform] duration-700 ease-[cubic-bezier(.2,.7,.2,1)] ${panel === pi ? 'translate-y-0 opacity-100' : 'translate-y-[40%] opacity-0'}`}
                     style={{ transitionDelay: panel === pi ? `${ci * 60}ms` : '0ms' }}
                   >
                     {ch}
@@ -179,7 +218,7 @@ export default function ScrollHero({ t }) {
         {/* Caption under the frames */}
         <div className="pointer-events-none absolute inset-x-6 bottom-14 text-center md:bottom-24">
           {panels.map((p, pi) => (
-            <p key={p.word} className={`absolute inset-x-0 text-xs font-medium uppercase tracking-[0.25em] text-white/80 transition-all duration-700 sm:text-sm ${panel === pi ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}>
+            <p key={p.word} className={`absolute inset-x-0 text-xs font-medium uppercase tracking-[0.25em] text-white/80 transition-[opacity,transform] duration-700 sm:text-sm ${panel === pi ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}>
               {p.caption}
             </p>
           ))}
@@ -197,7 +236,7 @@ export default function ScrollHero({ t }) {
         </div>
 
         {/* Intro: headline and CTAs over the full-screen video */}
-        <div ref={introRef} className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
+        <div ref={introRef} className="absolute inset-0 flex will-change-[opacity,transform] flex-col items-center justify-center px-6 text-center">
           <p className="animate-rise mb-6 text-xs font-semibold uppercase tracking-[0.35em] text-gold-300" style={{ animationDelay: '.1s' }}>
             {t.hero.eyebrow}
           </p>
@@ -214,7 +253,7 @@ export default function ScrollHero({ t }) {
               {t.hero.primary}
               <svg className="h-4 w-4 transition group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
             </Link>
-            <Link to="/portfolio" className="inline-flex items-center gap-2 rounded-full border border-white/30 px-8 py-4 text-sm font-bold uppercase tracking-widest text-white backdrop-blur-sm transition hover:border-gold-300 hover:text-gold-200">
+            <Link to="/portfolio" className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-ink/30 px-8 py-4 text-sm font-bold uppercase tracking-widest text-white transition hover:border-gold-300 hover:text-gold-200">
               {t.hero.secondary}
             </Link>
           </div>

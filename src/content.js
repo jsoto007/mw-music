@@ -131,7 +131,7 @@ export const content = {
     },
     ui: { home: 'WM Music Entertainment home', menu: 'Menu', close: 'Close', prev: 'Previous', next: 'Next', play: 'Play', video: 'Video', intro: 'Introduction' },
     alts: { founder: 'Wilfredo Medina operating the teleprompter during a live show', console: 'Lighting console on tour' },
-    footer: { rights: 'All rights reserved.', slogan: 'Two decades of experience. One passion. No limits.' },
+    footer: { prototype: 'Prototype website. Design and code ©', prototypeTerms: 'Not licensed for use without written authorization.', rights: 'All rights reserved.', slogan: 'Two decades of experience. One passion. No limits.' },
   },
   es: {
     nav: { about: 'Nosotros', services: 'Servicios', portfolio: 'Portafolio', contact: 'Contacto', cta: 'Solicitar cotización' },
@@ -261,9 +261,12 @@ export const content = {
     },
     ui: { home: 'Inicio de WM Music Entertainment', menu: 'Menú', close: 'Cerrar', prev: 'Anterior', next: 'Siguiente', play: 'Reproducir', video: 'Video', intro: 'Introducción' },
     alts: { founder: 'Wilfredo Medina operando el teleprompter durante un show en vivo', console: 'Consola de iluminación en gira' },
-    footer: { rights: 'Todos los derechos reservados.', slogan: 'Dos décadas de experiencia. Una pasión. Sin límites.' },
+    footer: { prototype: 'Sitio web prototipo. Diseño y código ©', prototypeTerms: 'Prohibido su uso sin autorización por escrito.', rights: 'Todos los derechos reservados.', slogan: 'Dos décadas de experiencia. Una pasión. Sin límites.' },
   },
 }
+
+// Owner of the prototype's code and design (see LICENSE). TODO: replace with the real owner name.
+export const PROTOTYPE_OWNER = '[Owner name]'
 
 export const artists = ['Aventura', 'Romeo Santos', 'Grupo Vena', 'D Element by Lenny Santos']
 
