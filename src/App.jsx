@@ -1,46 +1,74 @@
-import { useEffect, useState } from 'react'
-import { content } from './content'
+import { useEffect } from 'react'
+import Lenis from 'lenis'
+import 'lenis/dist/lenis.css'
+import { BrowserRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { LangProvider, useLang } from './i18n'
 import { useReveal } from './useReveal'
 import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import Marquee from './components/Marquee'
-import About from './components/About'
-import Services from './components/Services'
-import Portfolio from './components/Portfolio'
-import CtaBand from './components/CtaBand'
-import Contact from './components/Contact'
 import Footer from './components/Footer'
+import Home from './pages/Home'
+import AboutPage from './pages/AboutPage'
+import ServicesPage from './pages/ServicesPage'
+import PortfolioPage from './pages/PortfolioPage'
+import ContactPage from './pages/ContactPage'
+import NotFound from './pages/NotFound'
 
-const initialLang = () => {
-  const saved = localStorage.getItem('lang')
-  if (saved === 'en' || saved === 'es') return saved
-  return navigator.language?.toLowerCase().startsWith('es') ? 'es' : 'en'
+// Smooth, eased scrolling site-wide (off for reduced-motion users).
+let lenis = null
+function useSmoothScroll() {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    lenis = new Lenis({ lerp: 0.09, smoothWheel: true })
+    let raf = requestAnimationFrame(function loop(time) {
+      lenis.raf(time)
+      raf = requestAnimationFrame(loop)
+    })
+    return () => { cancelAnimationFrame(raf); lenis.destroy(); lenis = null }
+  }, [])
 }
 
-export default function App() {
-  const [lang, setLang] = useState(initialLang)
-  const t = content[lang]
+function Layout() {
+  const { t, lang, setLang } = useLang()
+  const { pathname, hash } = useLocation()
+
+  // New page: jump to the top (or to the #section in the URL).
+  useSmoothScroll()
 
   useEffect(() => {
-    localStorage.setItem('lang', lang)
-    document.documentElement.lang = lang
-  }, [lang])
+    const target = hash ? document.querySelector(hash) : null
+    if (lenis) lenis.scrollTo(target || 0, { immediate: true })
+    else if (target) target.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [pathname, hash])
 
-  useReveal(lang)
+  useReveal(`${pathname}-${lang}`)
 
   return (
     <>
       <Navbar t={t} lang={lang} setLang={setLang} />
       <main>
-        <Hero t={t} />
-        <Marquee t={t} />
-        <About t={t} />
-        <Services t={t} />
-        <Portfolio t={t} />
-        <CtaBand t={t} />
-        <Contact t={t} />
+        <Outlet />
       </main>
       <Footer t={t} />
     </>
+  )
+}
+
+export default function App() {
+  return (
+    <LangProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<Home />} />
+            <Route path="about" element={<AboutPage />} />
+            <Route path="services" element={<ServicesPage />} />
+            <Route path="portfolio" element={<PortfolioPage />} />
+            <Route path="contact" element={<ContactPage />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </LangProvider>
   )
 }

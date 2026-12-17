@@ -1,4 +1,5 @@
 import SectionHeading from './SectionHeading'
+import MoreLink from './MoreLink'
 
 const icons = [
   // stage / production
@@ -13,7 +14,7 @@ const icons = [
   <path key="4" d="M12 3v2m0 14v2M5.6 5.6l1.4 1.4m10 10 1.4 1.4M3 12h2m14 0h2M5.6 18.4 7 17m10-10 1.4-1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />,
 ]
 
-export default function Services({ t }) {
+export default function Services({ t, preview }) {
   const s = t.services
   return (
     <section id="services" className="relative scroll-mt-20 bg-coal py-28 lg:py-36">
@@ -37,6 +38,7 @@ export default function Services({ t }) {
             </article>
           ))}
         </div>
+        {preview && <div className="reveal mt-12 text-center"><MoreLink to="/services">{t.more.services}</MoreLink></div>}
       </div>
     </section>
   )

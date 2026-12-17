@@ -13,7 +13,7 @@ export default function Contact({ t }) {
     e.preventDefault()
     const d = Object.fromEntries(new FormData(e.currentTarget))
     const body = Object.entries(d).map(([k, v]) => `${c.fields[k] || k}: ${v}`).join('\n')
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Quote request: ${d.event || ''}`)}&body=${encodeURIComponent(body)}`
+    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`${c.subject}: ${d.event || ''}`)}&body=${encodeURIComponent(body)}`
     setSent(true)
   }
 
