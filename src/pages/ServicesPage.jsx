@@ -1,4 +1,4 @@
-import { useLang } from '../i18n'
+import { useLang, usePageMeta } from '../i18n'
 import { serviceImages } from '../content'
 import PageHeader from '../components/PageHeader'
 import SectionHeading from '../components/SectionHeading'
@@ -6,6 +6,7 @@ import CtaBand from '../components/CtaBand'
 
 export default function ServicesPage() {
   const { t } = useLang()
+  usePageMeta('services')
   const s = t.services
   const sp = t.servicesPage
   return (

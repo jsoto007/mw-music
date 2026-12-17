@@ -29,6 +29,25 @@ npm run build    # production build in dist/
 - Permission to use artist names and photos (Aventura, Romeo Santos, Grupo Vena, D Element).
 - The contact form opens the visitor's email app. Swap in a form service or API when one is chosen.
 
-## Hosting note
+## Deploying on Netlify
 
-The site uses client-side routing (React Router). Whatever hosts it must serve `index.html` for every path, for example a rewrite of `/*` to `/index.html` on Render static sites.
+`netlify.toml` has everything Netlify needs: it builds with `npm run build`, publishes `dist/`, rewrites every route to `index.html` (React Router), and sets cache headers.
+
+1. In Netlify, choose **Add new site → Import an existing project** and pick this repo. The settings come from `netlify.toml`.
+2. Once the domain is connected, update `SITE_URL` in `netlify.toml` so `sitemap.xml` and `robots.txt` point to it.
+
+## Quote form (Netlify Forms)
+
+The contact form posts to Netlify Forms as `quote-request`. A hidden static copy of the form in `index.html` lets Netlify detect it at deploy time, so keep its fields in sync with `src/components/Contact.jsx`. Submissions include the visitor's language (`en` or `es`), and a honeypot field filters out bots.
+
+After the first deploy:
+- Turn on form detection under **Site configuration → Forms** if it's off.
+- Add an email notification under **Forms → Form notifications** so each request is emailed to the business address.
+
+Locally (`npm run dev`) there's no Netlify, so sending shows the error message with the email link. Use `netlify dev` to test the real flow.
+
+## SEO
+
+- Each page sets its own title, description and Open Graph tags in the visitor's language (`pageMeta` in `src/content.js`, applied by `usePageMeta`).
+- `index.html` has Organization structured data (JSON-LD).
+- `npm run build` also writes `dist/sitemap.xml` and the absolute sitemap line in `robots.txt` (`scripts/sitemap.mjs`, using `SITE_URL`).

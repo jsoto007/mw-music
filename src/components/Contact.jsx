@@ -4,17 +4,32 @@ import { CONTACT_EMAIL, INSTAGRAM_URL } from '../content'
 
 const input = 'w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-white placeholder-white/35 outline-none transition focus:border-gold-400/60 focus:bg-white/[0.05]'
 
-export default function Contact({ t }) {
-  const c = t.contact
-  const [sent, setSent] = useState(false)
+export const FORM_NAME = 'quote-request'
 
-  // No backend yet: open the visitor's email client with the request pre-filled.
-  const onSubmit = (e) => {
+export default function Contact({ t, lang }) {
+  const c = t.contact
+  const [status, setStatus] = useState('idle') // idle | sending | sent | error
+
+  // Netlify Forms: POST the fields (url-encoded) to the site root. The matching static form
+  // in index.html lets Netlify detect the form and its fields at deploy time.
+  const onSubmit = async (e) => {
     e.preventDefault()
-    const d = Object.fromEntries(new FormData(e.currentTarget))
-    const body = Object.entries(d).map(([k, v]) => `${c.fields[k] || k}: ${v}`).join('\n')
-    window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`${c.subject}: ${d.event || ''}`)}&body=${encodeURIComponent(body)}`
-    setSent(true)
+    const form = e.currentTarget
+    const data = new FormData(form)
+    data.set('language', lang)
+    setStatus('sending')
+    try {
+      const res = await fetch('/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams(data).toString(),
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      form.reset()
+      setStatus('sent')
+    } catch {
+      setStatus('error')
+    }
   }
 
   return (
@@ -45,7 +60,11 @@ export default function Contact({ t }) {
           </ul>
         </div>
 
-        <form onSubmit={onSubmit} className="reveal rounded-3xl border border-white/10 bg-ink/60 p-6 sm:p-10 lg:col-span-3">
+        <form name={FORM_NAME} method="POST" data-netlify="true" netlify-honeypot="bot-field" onSubmit={onSubmit} className="reveal rounded-3xl border border-white/10 bg-ink/60 p-6 sm:p-10 lg:col-span-3">
+          <input type="hidden" name="form-name" value={FORM_NAME} />
+          <p className="hidden">
+            <label>Leave this empty <input name="bot-field" tabIndex={-1} autoComplete="off" /></label>
+          </p>
           <div className="grid gap-5 sm:grid-cols-2">
             <input required name="name" placeholder={c.fields.name} className={input} autoComplete="name" />
             <input required type="email" name="email" placeholder={c.fields.email} className={input} autoComplete="email" />
@@ -57,10 +76,21 @@ export default function Contact({ t }) {
             </select>
             <textarea name="message" rows="5" placeholder={c.fields.message} className={`${input} sm:col-span-2`} />
           </div>
-          <button type="submit" className="mt-6 w-full rounded-full bg-gradient-to-r from-gold-200 via-gold-400 to-gold-500 px-8 py-4 text-sm font-bold uppercase tracking-widest text-ink transition hover:brightness-110">
-            {c.submit}
+          <button
+            type="submit"
+            disabled={status === 'sending'}
+            className="mt-6 w-full rounded-full bg-gradient-to-r from-gold-200 via-gold-400 to-gold-500 px-8 py-4 text-sm font-bold uppercase tracking-widest text-ink transition hover:brightness-110 disabled:opacity-60"
+          >
+            {status === 'sending' ? c.sending : c.submit}
           </button>
-          {sent && <p className="mt-4 text-center text-sm text-gold-200">{c.sent}</p>}
+          <p aria-live="polite" className="mt-4 min-h-5 text-center text-sm">
+            {status === 'sent' && <span className="text-gold-200">{c.sent}</span>}
+            {status === 'error' && (
+              <span className="text-red-300">
+                {c.error} <a href={`mailto:${CONTACT_EMAIL}`} className="underline">{CONTACT_EMAIL}</a>
+              </span>
+            )}
+          </p>
         </form>
       </div>
     </section>

@@ -1,4 +1,4 @@
-import { useLang } from '../i18n'
+import { useLang, usePageMeta } from '../i18n'
 import PageHeader from '../components/PageHeader'
 import VideoGrid from '../components/VideoGrid'
 import Portfolio from '../components/Portfolio'
@@ -7,6 +7,7 @@ import CtaBand from '../components/CtaBand'
 
 export default function PortfolioPage() {
   const { t, lang } = useLang()
+  usePageMeta('portfolio')
   const p = t.portfolioPage
   return (
     <>
