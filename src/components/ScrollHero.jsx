@@ -110,11 +110,16 @@ export default function ScrollHero({ t }) {
               preload={loadClip(i) ? 'auto' : 'none'}
               onEnded={i === clip ? nextClip : undefined}
               aria-hidden="true"
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ${i === clip ? 'opacity-100' : 'opacity-0'}`}
+              className={`absolute inset-0 h-full w-full scale-105 object-cover transition-[opacity,filter] duration-1000 ${inStory ? '[filter:blur(.6px)_saturate(.9)_contrast(1.05)]' : '[filter:blur(2px)_saturate(.85)_contrast(1.05)]'} ${i === clip ? 'opacity-100' : 'opacity-0'}`}
             />
           ))}
-          <div className={`absolute inset-0 bg-ink transition-opacity duration-700 ${inStory ? 'opacity-20' : 'opacity-55'}`} />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(7,7,7,.75)_100%)]" />
+          {/* Layers between video and text: warm gold tint, dot screen, film grain, then a scrim. */}
+          <div className="absolute inset-0 bg-gold-600/25 mix-blend-color" />
+          <div className="video-dots absolute inset-0 opacity-60" />
+          <div className="pointer-events-none absolute -inset-[10%] overflow-hidden"><div className="video-grain absolute inset-0 opacity-25" /></div>
+          <div className={`absolute inset-0 bg-ink transition-opacity duration-700 ${inStory ? 'opacity-15' : 'opacity-45'}`} />
+          <div className={`absolute inset-0 transition-opacity duration-700 bg-[radial-gradient(ellipse_at_center,rgba(7,7,7,.55)_0%,rgba(7,7,7,.2)_45%,rgba(7,7,7,.85)_100%)] ${inStory ? 'opacity-0' : 'opacity-100'}`} />
+          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/90 to-transparent" />
         </div>
 
         {/* Story panels 2 and 3: two offset frames each */}
@@ -132,7 +137,11 @@ export default function ScrollHero({ t }) {
               aria-hidden="true"
             >
               {f.video ? (
-                <video src={started && !reduced ? f.video : undefined} poster={f.poster} muted loop playsInline autoPlay preload="none" className="h-full w-full object-cover" />
+                <>
+                  <video src={started && !reduced ? f.video : undefined} poster={f.poster} muted loop playsInline autoPlay preload="none" className="h-full w-full scale-105 object-cover [filter:blur(.5px)_saturate(.9)]" />
+                  <div className="video-dots absolute inset-0 opacity-40" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-ink/40 to-transparent" />
+                </>
               ) : (
                 <img src={f.image} alt="" loading="lazy" className="h-full w-full object-cover" />
               )}
