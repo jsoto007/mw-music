@@ -1,6 +1,8 @@
 import SectionHeading from './SectionHeading'
+import MoreLink from './MoreLink'
 
-export default function About({ t }) {
+// `preview` shows a shorter version with a link to the About page.
+export default function About({ t, preview }) {
   const a = t.about
   return (
     <section id="about" className="relative scroll-mt-20 overflow-hidden py-28 lg:py-36">
@@ -20,7 +22,7 @@ export default function About({ t }) {
         <div>
           <SectionHeading kicker={a.kicker} title={a.title} />
           <div className="reveal mt-8 space-y-5 text-lg leading-relaxed text-white/70">
-            {a.body.map((p, i) => <p key={i}>{p}</p>)}
+            {(preview ? a.body.slice(0, 2) : a.body).map((p, i) => <p key={i}>{p}</p>)}
           </div>
           <figure className="reveal mt-10 border-l-2 border-gold-400 pl-6">
             <blockquote className="font-serif text-3xl italic leading-snug text-gold-200">“{a.quote}”</blockquote>
@@ -29,6 +31,7 @@ export default function About({ t }) {
               <span className="text-white/50"> · {a.role}</span>
             </figcaption>
           </figure>
+          {preview && <div className="reveal mt-10"><MoreLink to="/about">{t.more.about}</MoreLink></div>}
         </div>
       </div>
     </section>

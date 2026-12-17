@@ -1,46 +1,54 @@
-import { useEffect, useState } from 'react'
-import { content } from './content'
+import { useEffect } from 'react'
+import { BrowserRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { LangProvider, useLang } from './i18n'
 import { useReveal } from './useReveal'
 import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import Marquee from './components/Marquee'
-import About from './components/About'
-import Services from './components/Services'
-import Portfolio from './components/Portfolio'
-import CtaBand from './components/CtaBand'
-import Contact from './components/Contact'
 import Footer from './components/Footer'
+import Home from './pages/Home'
+import AboutPage from './pages/AboutPage'
+import ServicesPage from './pages/ServicesPage'
+import PortfolioPage from './pages/PortfolioPage'
+import ContactPage from './pages/ContactPage'
+import NotFound from './pages/NotFound'
 
-const initialLang = () => {
-  const saved = localStorage.getItem('lang')
-  if (saved === 'en' || saved === 'es') return saved
-  return navigator.language?.toLowerCase().startsWith('es') ? 'es' : 'en'
-}
+function Layout() {
+  const { t, lang, setLang } = useLang()
+  const { pathname, hash } = useLocation()
 
-export default function App() {
-  const [lang, setLang] = useState(initialLang)
-  const t = content[lang]
-
+  // New page: jump to the top (or to the #section in the URL).
   useEffect(() => {
-    localStorage.setItem('lang', lang)
-    document.documentElement.lang = lang
-  }, [lang])
+    if (hash) document.querySelector(hash)?.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [pathname, hash])
 
-  useReveal(lang)
+  useReveal(`${pathname}-${lang}`)
 
   return (
     <>
       <Navbar t={t} lang={lang} setLang={setLang} />
       <main>
-        <Hero t={t} />
-        <Marquee t={t} />
-        <About t={t} />
-        <Services t={t} />
-        <Portfolio t={t} />
-        <CtaBand t={t} />
-        <Contact t={t} />
+        <Outlet />
       </main>
       <Footer t={t} />
     </>
+  )
+}
+
+export default function App() {
+  return (
+    <LangProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<Home />} />
+            <Route path="about" element={<AboutPage />} />
+            <Route path="services" element={<ServicesPage />} />
+            <Route path="portfolio" element={<PortfolioPage />} />
+            <Route path="contact" element={<ContactPage />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </LangProvider>
   )
 }

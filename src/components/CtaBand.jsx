@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 export default function CtaBand({ t }) {
   return (
     <section className="relative isolate overflow-hidden py-28">
@@ -7,9 +9,9 @@ export default function CtaBand({ t }) {
       <div className="reveal mx-auto max-w-4xl px-6 text-center">
         <h2 className="font-display text-5xl leading-none tracking-wide text-gold-gradient sm:text-7xl">{t.cta.title}</h2>
         <p className="mx-auto mt-6 max-w-2xl text-lg text-white/70">{t.cta.body}</p>
-        <a href="#contact" className="mt-10 inline-flex rounded-full bg-gradient-to-r from-gold-200 via-gold-400 to-gold-500 px-8 py-4 text-sm font-bold uppercase tracking-widest text-ink shadow-xl shadow-gold-500/25 transition hover:brightness-110">
+        <Link to="/contact" className="mt-10 inline-flex rounded-full bg-gradient-to-r from-gold-200 via-gold-400 to-gold-500 px-8 py-4 text-sm font-bold uppercase tracking-widest text-ink shadow-xl shadow-gold-500/25 transition hover:brightness-110">
           {t.cta.button}
-        </a>
+        </Link>
       </div>
     </section>
   )
