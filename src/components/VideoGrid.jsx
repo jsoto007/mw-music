@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import SectionHeading from './SectionHeading'
 import { videos } from '../content'
 
-function VideoCard({ v, lang }) {
+function VideoCard({ v, lang, t }) {
   const ref = useRef(null)
   const [playing, setPlaying] = useState(false)
 
@@ -24,7 +24,7 @@ function VideoCard({ v, lang }) {
         onEnded={() => setPlaying(false)}
       />
       {!playing && (
-        <button onClick={play} className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" aria-label={`Play ${v.title[lang]}`}>
+        <button onClick={play} className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" aria-label={`${t.ui.play}: ${v.title[lang]}`}>
           <span className="flex h-20 w-20 items-center justify-center rounded-full border border-gold-300/60 bg-ink/40 backdrop-blur transition duration-300 group-hover:scale-110 group-hover:bg-gold-400">
             <svg className="ml-1 h-8 w-8 text-gold-200 transition group-hover:text-ink" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z" /></svg>
           </span>
@@ -42,7 +42,7 @@ export default function VideoGrid({ t, lang }) {
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <SectionHeading kicker={t.portfolio.kicker} title={p.videosTitle} lead={p.videosLead} />
         <div className="mt-14 grid gap-6 md:grid-cols-3">
-          {videos.map((v) => <VideoCard key={v.src} v={v} lang={lang} />)}
+          {videos.map((v) => <VideoCard key={v.src} v={v} lang={lang} t={t} />)}
         </div>
       </div>
     </section>

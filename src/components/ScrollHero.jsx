@@ -81,7 +81,7 @@ export default function ScrollHero({ t }) {
   const inStory = panel >= 0
 
   return (
-    <section ref={sectionRef} id="top" className="relative h-[420vh]" aria-label="Introduction">
+    <section ref={sectionRef} id="top" className="relative h-[420vh]" aria-label={t.ui.intro}>
       <div className="sticky top-0 h-svh overflow-hidden bg-ink">
         {/* Decorative gold ellipses behind the story (fade in as the video shrinks) */}
         <div ref={decorRef} className="pointer-events-none absolute inset-0 opacity-0" aria-hidden="true">
@@ -224,7 +224,7 @@ export default function ScrollHero({ t }) {
             {!reduced && (
               <div className="flex gap-2">
                 {heroClips.map((c, i) => (
-                  <button key={c.src} onClick={() => setClip(i)} aria-label={`Video ${i + 1}`} aria-current={i === clip} className="py-2.5">
+                  <button key={c.src} onClick={() => setClip(i)} aria-label={`${t.ui.video} ${i + 1}`} aria-current={i === clip} className="py-2.5">
                     <span className="block h-0.5 w-8 overflow-hidden rounded-full bg-white/20">
                       <span
                         key={i === clip ? `on-${clip}` : 'off'}

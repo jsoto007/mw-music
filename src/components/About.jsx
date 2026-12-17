@@ -10,11 +10,11 @@ export default function About({ t, preview }) {
       <div className="mx-auto grid max-w-7xl items-center gap-16 px-6 lg:grid-cols-2 lg:px-8">
         <div className="reveal relative">
           <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-white/10">
-            <img src="/images/founder-teleprompter.jpg" alt="Wilfredo Medina operating the teleprompter during a live show" className="h-full w-full object-cover" loading="lazy" />
+            <img src="/images/founder-teleprompter.jpg" alt={t.alts.founder} className="h-full w-full object-cover" loading="lazy" />
             <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-transparent to-transparent" />
           </div>
           <div className="absolute -bottom-8 -right-4 w-56 overflow-hidden rounded-2xl border border-gold-400/30 shadow-2xl shadow-black sm:-right-8 sm:w-64">
-            <img src="/images/console-lighting.jpg" alt="Lighting console on tour" className="aspect-[4/3] w-full object-cover" loading="lazy" />
+            <img src="/images/console-lighting.jpg" alt={t.alts.console} className="aspect-[4/3] w-full object-cover" loading="lazy" />
           </div>
           <div className="absolute -left-3 top-8 h-24 w-1 rounded-full bg-gradient-to-b from-gold-300 to-transparent" />
         </div>

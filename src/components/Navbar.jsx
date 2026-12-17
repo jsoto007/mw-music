@@ -41,7 +41,7 @@ export default function Navbar({ t, lang, setLang }) {
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled || open ? 'bg-ink/85 backdrop-blur-xl border-b border-white/5' : 'bg-transparent'}`}>
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
-        <Link to="/" className="flex items-center gap-3" aria-label="WM Music Entertainment home">
+        <Link to="/" className="flex items-center gap-3" aria-label={t.ui.home}>
           <img src="/images/logo.jpg" alt="" className="h-10 w-auto rounded-sm mix-blend-lighten" />
           <span className="hidden font-display text-2xl tracking-wide sm:block">
             <span className="text-gold-gradient">WM</span> <span className="text-silver-gradient">Music</span>
@@ -72,7 +72,7 @@ export default function Navbar({ t, lang, setLang }) {
           </Link>
         </div>
 
-        <button className="lg:hidden" onClick={() => setOpen(!open)} aria-label="Menu" aria-expanded={open}>
+        <button className="lg:hidden" onClick={() => setOpen(!open)} aria-label={t.ui.menu} aria-expanded={open}>
           <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
             {open ? <path d="M6 18 18 6M6 6l12 12" /> : <path d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />}
           </svg>
