@@ -16,6 +16,7 @@ npm run build    # production build in dist/
 - `src/components/`: one file per section (Navbar, Hero, Marquee, About, Services, Portfolio, CtaBand, Contact, Footer).
 - `src/index.css`: brand colors (black, gold, silver), fonts and animations.
 - `public/images/`: web-sized photos and the logo.
+- `public/video/`: the looping hero video (`hero.mp4` for desktop, `hero-mobile.mp4` for phones), cut from the uploaded concert clip with no audio.
 
 ## To confirm before launch (from the web brief)
 

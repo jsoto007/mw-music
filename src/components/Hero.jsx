@@ -1,19 +1,37 @@
+import { useEffect, useRef } from 'react'
+
 export default function Hero({ t }) {
+  const videoRef = useRef(null)
+
+  // Load the smaller file on phones and skip the video for reduced-motion users.
+  useEffect(() => {
+    const v = videoRef.current
+    if (!v || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    v.src = window.innerWidth < 768 ? '/video/hero-mobile.mp4' : '/video/hero.mp4'
+    v.play().catch(() => {})
+  }, [])
+
   return (
     <section id="top" className="relative isolate flex min-h-[100svh] items-end overflow-hidden">
-      {/* Background stage photo with slow zoom */}
-      <div className="absolute inset-0 -z-20 overflow-hidden">
-        <img
-          src="/images/stage-orange-flames.jpg"
-          alt=""
-          className="animate-kenburns h-full w-full object-cover object-center"
-          fetchpriority="high"
+      {/* Background concert video (muted, looping). Falls back to the poster image. */}
+      <div className="absolute inset-0 -z-20 overflow-hidden bg-ink">
+        <video
+          ref={videoRef}
+          className="h-full w-full scale-105 object-cover"
+          poster="/images/hero-poster.jpg"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          aria-hidden="true"
         />
       </div>
       {/* Overlays: darken, vignette and fade to page */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/70 to-ink/30" />
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,transparent_20%,rgba(7,7,7,.85)_75%)]" />
-      <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 bg-gradient-to-t from-ink to-transparent" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/45 to-ink/25" />
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,transparent_20%,rgba(7,7,7,.7)_80%)]" />
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-ink to-transparent" />
+      <div className="absolute inset-y-0 left-0 -z-10 w-2/3 bg-gradient-to-r from-ink/70 to-transparent" />
 
       <div className="mx-auto w-full max-w-7xl px-6 pb-20 pt-40 lg:px-8 lg:pb-28">
         <div className="max-w-5xl">
