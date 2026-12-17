@@ -1,5 +1,6 @@
 import { useLang } from '../i18n'
-import Hero from '../components/Hero'
+import ScrollHero from '../components/ScrollHero'
+import StatsBand from '../components/StatsBand'
 import Marquee from '../components/Marquee'
 import About from '../components/About'
 import Services from '../components/Services'
@@ -11,7 +12,8 @@ export default function Home() {
   const { t } = useLang()
   return (
     <>
-      <Hero t={t} />
+      <ScrollHero t={t} />
+      <StatsBand t={t} />
       <Marquee t={t} />
       <About t={t} preview />
       <Services t={t} preview />

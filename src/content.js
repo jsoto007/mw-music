@@ -21,6 +21,14 @@ export const content = {
       { value: 'NYC', label: 'Based in the Bronx, touring worldwide' },
     ],
     marquee: 'Trusted backstage by',
+    story: {
+      tagline: ['Live · Sound · Tour', 'Bronx, New York · Worldwide'],
+      panels: [
+        { label: 'Flawlessly', word: 'Live', caption: 'Live production — from load-in to the last encore' },
+        { label: 'Precisely', word: 'Sound', caption: 'Audio & teleprompter — every cue, right on time' },
+        { label: 'Relentlessly', word: 'Tour', caption: 'Touring support — city after city, night after night' },
+      ],
+    },
     about: {
       kicker: 'About',
       title: 'The professional behind the show',
@@ -126,6 +134,14 @@ export const content = {
       { value: 'NYC', label: 'Desde el Bronx, de gira por el mundo' },
     ],
     marquee: 'Detrás del escenario con',
+    story: {
+      tagline: ['Show · Sonido · Gira', 'Bronx, Nueva York · Al mundo'],
+      panels: [
+        { label: 'Sin fallas', word: 'Show', caption: 'Producción en vivo — del montaje al último bis' },
+        { label: 'Con precisión', word: 'Sonido', caption: 'Sonido y teleprompter — cada cue, a tiempo' },
+        { label: 'Sin descanso', word: 'Gira', caption: 'Apoyo en giras — ciudad tras ciudad, noche tras noche' },
+      ],
+    },
     about: {
       kicker: 'Nosotros',
       title: 'El profesional detrás del espectáculo',
@@ -262,4 +278,16 @@ export const heroClips = [
   { src: '/video/hero/performance.mp4', mobile: '/video/hero/performance-mobile.mp4', poster: '/video/hero/performance.jpg', seconds: 9 },
   { src: '/video/hero/stadium.mp4', mobile: '/video/hero/stadium-mobile.mp4', poster: '/video/hero/stadium.jpg', seconds: 9 },
   { src: '/video/hero/booth.mp4', mobile: '/video/hero/booth-mobile.mp4', poster: '/video/hero/booth.jpg', seconds: 6 },
+]
+
+// Media for panels 2 and 3 of the scrolling hero story (panel 1 is the hero video itself).
+export const storyFrames = [
+  [
+    { video: '/video/hero/booth.mp4', poster: '/video/hero/booth.jpg' },
+    { image: '/images/foh-green.jpg' },
+  ],
+  [
+    { video: '/video/hero/festival.mp4', poster: '/video/hero/festival.jpg' },
+    { video: '/video/hero/stadium.mp4', poster: '/video/hero/stadium.jpg' },
+  ],
 ]
