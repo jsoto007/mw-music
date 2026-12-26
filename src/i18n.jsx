@@ -4,7 +4,7 @@ import { content } from './content'
 const LangContext = createContext(null)
 
 // The site follows the visitor's browser/OS language: Spanish if Spanish comes before English
-// in their language list, otherwise English. The EN/ES toggle overrides it for the current visit only.
+// in their language list, otherwise English. The footer toggle overrides it for the current visit only.
 export function detectLang() {
   for (const l of navigator.languages?.length ? navigator.languages : [navigator.language || 'en']) {
     const code = l.toLowerCase().slice(0, 2)
@@ -13,19 +13,26 @@ export function detectLang() {
   return 'en'
 }
 
-const initialLang = () => {
+const currentLang = () => {
   const chosen = sessionStorage.getItem('lang')
   return chosen === 'en' || chosen === 'es' ? chosen : detectLang()
 }
 
 export function LangProvider({ children }) {
-  const [lang, setLangState] = useState(initialLang)
+  const [lang, setLangState] = useState(currentLang)
   const t = content[lang]
 
   const setLang = (l) => {
     sessionStorage.setItem('lang', l)
     setLangState(l)
   }
+
+  // Follow the device if its language changes while the page is open.
+  useEffect(() => {
+    const onChange = () => setLangState(currentLang())
+    window.addEventListener('languagechange', onChange)
+    return () => window.removeEventListener('languagechange', onChange)
+  }, [])
 
   useEffect(() => {
     document.documentElement.lang = lang

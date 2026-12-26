@@ -15,7 +15,7 @@ npm run build    # production build in dist/
 - `src/content.js`: all copy in English and Spanish, the artist list, the gallery and the contact email.
 - `src/pages/`: one file per route: Home (`/`), About (`/about`), Services (`/services`), Portfolio (`/portfolio`), Contact (`/contact`) and a 404 page.
 - `src/components/`: the sections the pages are built from (Navbar, Hero, Marquee, About, Services, Portfolio, VideoGrid, CtaBand, Contact, Footer, PageHeader).
-- `src/i18n.jsx`: the EN/ES language context (`useLang()`).
+- `src/i18n.jsx`: the EN/ES language context (`useLang()`). It follows the visitor's browser/device language; the toggle in the footer overrides it for that visit.
 - `src/index.css`: brand colors (light silver backgrounds, black text, gold accents from the logo), fonts and animations.
 - `public/images/`: web-sized photos and the logo.
 - `public/video/portfolio/`: the portfolio clips and their poster images. Add or reorder them in `videos` in `src/content.js`.
