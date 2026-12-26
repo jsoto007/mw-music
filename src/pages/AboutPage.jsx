@@ -1,4 +1,4 @@
-import { useLang, usePageMeta } from '../i18n'
+import { useLang } from '../i18n'
 import PageHeader from '../components/PageHeader'
 import About from '../components/About'
 import Marquee from '../components/Marquee'
@@ -7,7 +7,6 @@ import CtaBand from '../components/CtaBand'
 
 export default function AboutPage() {
   const { t } = useLang()
-  usePageMeta('about')
   const a = t.aboutPage
   return (
     <>

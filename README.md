@@ -15,7 +15,7 @@ npm run build    # production build in dist/
 - `src/content.js`: all copy in English and Spanish, the artist list, the gallery and the contact email.
 - `src/pages/`: one file per route: Home (`/`), About (`/about`), Services (`/services`), Portfolio (`/portfolio`), Contact (`/contact`) and a 404 page.
 - `src/components/`: the sections the pages are built from (Navbar, Hero, Marquee, About, Services, Portfolio, VideoGrid, CtaBand, Contact, Footer, PageHeader).
-- `src/i18n.jsx`: the EN/ES language context (`useLang()`).
+- `src/i18n.jsx`: the EN/ES language context (`useLang()`). The language comes from the URL (`/es/...` is Spanish); see SEO below.
 - `src/index.css`: brand colors (light silver backgrounds, black text, gold accents from the logo), fonts and animations.
 - `public/images/`: web-sized photos and the logo.
 - `public/video/portfolio/`: the portfolio clips and their poster images. Add or reorder them in `videos` in `src/content.js`.
@@ -31,10 +31,10 @@ npm run build    # production build in dist/
 
 ## Deploying on Netlify
 
-`netlify.toml` has everything Netlify needs: it builds with `npm run build`, publishes `dist/`, rewrites every route to `index.html` (React Router), and sets cache headers.
+`netlify.toml` has everything Netlify needs: it builds with `npm run build`, publishes `dist/` and sets cache headers.
 
 1. In Netlify, choose **Add new site → Import an existing project** and pick this repo. The settings come from `netlify.toml`.
-2. Once the domain is connected, update `SITE_URL` in `netlify.toml` so `sitemap.xml` and `robots.txt` point to it.
+2. Once the domain is connected and set as primary, redeploy so canonical links and the sitemap use it (see SEO below).
 
 ## Quote form (Netlify Forms)
 
@@ -46,11 +46,14 @@ After the first deploy:
 
 Locally (`npm run dev`) there's no Netlify, so sending shows the error message with the email link. Use `netlify dev` to test the real flow.
 
-## SEO
+## SEO and AI search
 
-- Each page sets its own title, description and Open Graph tags in the visitor's language (`pageMeta` in `src/content.js`, applied by `usePageMeta`).
-- `index.html` has Organization structured data (JSON-LD).
-- `npm run build` also writes `dist/sitemap.xml` and the absolute sitemap line in `robots.txt` (`scripts/sitemap.mjs`, using `SITE_URL`).
+- `npm run build` writes each page as finished HTML in both languages (`scripts/prerender.mjs`), because most AI crawlers don't run JavaScript. React then attaches to that HTML in the browser.
+- English lives at `/about`, Spanish at `/es/about`. Visitors with a Spanish device are sent from the English address to the Spanish one (script at the top of `index.html`). Pages under `/es` always stay in Spanish.
+- `src/seo.js` builds each page's title, description, canonical and language links, Open Graph tags and structured data. The copy comes from `pageMeta` and `faq` in `src/content.js`.
+- The build also writes `sitemap.xml`, `robots.txt` (open to all crawlers), `llms.txt` and a real `404.html`.
+- New page: add the route to `src/App.jsx` and `src/paths.js`, and its title and description to `pageMeta`.
+- The site address comes from Netlify's primary domain on Netlify builds. For builds made elsewhere, set `SITE_URL` or change the default in `vite.config.js`.
 
 ## License
 

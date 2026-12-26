@@ -1,12 +1,12 @@
-import { useLang, usePageMeta } from '../i18n'
-import { serviceImages } from '../content'
+import { useLang } from '../i18n'
+import { gallery, serviceImages } from '../content'
 import PageHeader from '../components/PageHeader'
 import SectionHeading from '../components/SectionHeading'
+import Faq from '../components/Faq'
 import CtaBand from '../components/CtaBand'
 
 export default function ServicesPage() {
-  const { t } = useLang()
-  usePageMeta('services')
+  const { t, lang } = useLang()
   const s = t.services
   const sp = t.servicesPage
   return (
@@ -20,7 +20,7 @@ export default function ServicesPage() {
           {s.items.map((item, i) => (
             <article key={item.title} className="grid items-center gap-10 lg:grid-cols-2 lg:gap-20">
               <div className={`reveal overflow-hidden rounded-3xl border border-ink/10 ${i % 2 ? 'lg:order-2' : ''}`}>
-                <img src={serviceImages[i]} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover transition duration-700 hover:scale-105" />
+                <img src={serviceImages[i]} alt={gallery.find((g) => g.src === serviceImages[i])?.alt[lang] ?? ''} loading="lazy" className="aspect-[4/3] w-full object-cover transition duration-700 hover:scale-105" />
               </div>
               <div className="reveal">
                 <p className="font-display text-7xl leading-none text-gold-gradient">0{i + 1}</p>
@@ -48,6 +48,7 @@ export default function ServicesPage() {
         </div>
       </section>
 
+      <Faq t={t} />
       <CtaBand t={t} />
     </>
   )

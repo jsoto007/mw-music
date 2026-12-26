@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 import 'lenis/dist/lenis.css'
-import { BrowserRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom'
-import { LangProvider, useLang } from './i18n'
-import { getLenis, startSmoothScroll, stopSmoothScroll } from './smoothScroll'
+import { Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { LangProvider, useHead, useLang } from './i18n'
+import { getLenis } from './smoothScroll'
 import { useReveal } from './useReveal'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
@@ -13,14 +13,10 @@ import PortfolioPage from './pages/PortfolioPage'
 import ContactPage from './pages/ContactPage'
 import NotFound from './pages/NotFound'
 
-// Smooth, eased scrolling site-wide (off for reduced-motion users). Started before the first render
-// so components can subscribe to it as they mount.
-startSmoothScroll()
-if (import.meta.hot) import.meta.hot.dispose(stopSmoothScroll)
-
 function Layout() {
-  const { t, lang, setLang } = useLang()
+  const { t, lang } = useLang()
   const { pathname, hash } = useLocation()
+  useHead()
 
   // New page: jump to the top (or to the #section in the URL).
   useEffect(() => {
@@ -35,7 +31,7 @@ function Layout() {
 
   return (
     <>
-      <Navbar t={t} lang={lang} setLang={setLang} />
+      <Navbar t={t} />
       <main>
         <Outlet />
       </main>
@@ -44,21 +40,20 @@ function Layout() {
   )
 }
 
-export default function App() {
+// The router is provided by main.jsx (browser) or entry-server.jsx (build).
+export default function App({ lang }) {
   return (
-    <LangProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<Home />} />
-            <Route path="about" element={<AboutPage />} />
-            <Route path="services" element={<ServicesPage />} />
-            <Route path="portfolio" element={<PortfolioPage />} />
-            <Route path="contact" element={<ContactPage />} />
-            <Route path="*" element={<NotFound />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
+    <LangProvider lang={lang}>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="about" element={<AboutPage />} />
+          <Route path="services" element={<ServicesPage />} />
+          <Route path="portfolio" element={<PortfolioPage />} />
+          <Route path="contact" element={<ContactPage />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
     </LangProvider>
   )
 }
