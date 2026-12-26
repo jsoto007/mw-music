@@ -1,4 +1,4 @@
-import { useLang, usePageMeta } from '../i18n'
+import { useLang } from '../i18n'
 import ScrollHero from '../components/ScrollHero'
 import StatsBand from '../components/StatsBand'
 import Marquee from '../components/Marquee'
@@ -10,7 +10,6 @@ import Contact from '../components/Contact'
 
 export default function Home() {
   const { t, lang } = useLang()
-  usePageMeta('home')
   return (
     <>
       <ScrollHero t={t} />

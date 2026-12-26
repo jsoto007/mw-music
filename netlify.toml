@@ -4,14 +4,9 @@
 
 [build.environment]
   NODE_VERSION = "22"
-  # Change to the live domain once it's connected (used for sitemap.xml and robots.txt).
-  SITE_URL = "https://www.wmmusicentertainment.com"
 
-# Single-page app: serve index.html for every route (/about, /services, ...).
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
+# Every page is its own HTML file (scripts/prerender.mjs), and unknown addresses get 404.html,
+# so no catch-all rewrite to index.html is needed.
 
 # Long cache for hashed build assets and media.
 [[headers]]
