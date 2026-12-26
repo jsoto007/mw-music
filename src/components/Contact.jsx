@@ -11,7 +11,8 @@ export default function Contact({ t, lang }) {
   const [status, setStatus] = useState('idle') // idle | sending | sent | error
 
   // Netlify Forms: POST the fields (url-encoded) to the site root. The matching static form
-  // in index.html lets Netlify detect the form and its fields at deploy time.
+  // in index.html lets Netlify detect the form and its fields at deploy time. Don't add data-netlify here:
+  // Netlify would rewrite this form in the prerendered pages and React could no longer attach to it.
   const onSubmit = async (e) => {
     e.preventDefault()
     const form = e.currentTarget
@@ -60,7 +61,7 @@ export default function Contact({ t, lang }) {
           </ul>
         </div>
 
-        <form name={FORM_NAME} method="POST" data-netlify="true" netlify-honeypot="bot-field" onSubmit={onSubmit} className="reveal rounded-3xl border border-ink/10 bg-white p-6 sm:p-10 lg:col-span-3">
+        <form name={FORM_NAME} method="POST" onSubmit={onSubmit} className="reveal rounded-3xl border border-ink/10 bg-white p-6 sm:p-10 lg:col-span-3">
           <input type="hidden" name="form-name" value={FORM_NAME} />
           <p className="hidden">
             <label>Leave this empty <input name="bot-field" tabIndex={-1} autoComplete="off" /></label>

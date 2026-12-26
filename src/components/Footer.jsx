@@ -15,8 +15,9 @@ export default function Footer({ t }) {
           <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer" className="hover:text-gold-700">Instagram</a>
         </nav>
         <LangToggle />
-        <p className="text-xs text-ink/65">© {new Date().getFullYear()} WM Music Entertainment Corp. · Bronx, New York. {t.footer.rights}</p>
-        <p className="text-[11px] text-ink/65">{t.footer.prototype} {new Date().getFullYear()} {PROTOTYPE_OWNER}. {t.footer.prototypeTerms}</p>
+        <p className="text-xs text-ink/65" suppressHydrationWarning>© {new Date().getFullYear()} WM Music Entertainment Corp. · Bronx, New York. {t.footer.rights}</p>
+        {/* data-nosnippet: keep this notice out of search result snippets. */}
+        <p className="text-[11px] text-ink/65" suppressHydrationWarning><span data-nosnippet="">{t.footer.prototype} {new Date().getFullYear()} {PROTOTYPE_OWNER}. {t.footer.prototypeTerms}</span></p>
       </div>
     </footer>
   )

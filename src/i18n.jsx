@@ -1,61 +1,48 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { createContext, useContext, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import { content } from './content'
+import { langOf, localPath, routes } from './paths'
+import { headTags } from './seo'
 
 const LangContext = createContext(null)
 
-// The site follows the visitor's browser/OS language: Spanish if Spanish comes before English
-// in their language list, otherwise English. The footer toggle overrides it for the current visit only.
-export function detectLang() {
-  for (const l of navigator.languages?.length ? navigator.languages : [navigator.language || 'en']) {
-    const code = l.toLowerCase().slice(0, 2)
-    if (code === 'es' || code === 'en') return code
-  }
-  return 'en'
-}
-
-const currentLang = () => {
-  const chosen = sessionStorage.getItem('lang')
-  return chosen === 'en' || chosen === 'es' ? chosen : detectLang()
-}
-
-export function LangProvider({ children }) {
-  const [lang, setLangState] = useState(currentLang)
-  const t = content[lang]
-
-  const setLang = (l) => {
-    sessionStorage.setItem('lang', l)
-    setLangState(l)
-  }
-
+// The URL decides the language (/es/... is Spanish). A small script at the top of index.html sends
+// visitors whose device is in Spanish from an English address to its /es twin before anything renders,
+// unless they picked a language in the footer during this visit.
+export function LangProvider({ lang, children }) {
   // Follow the device if its language changes while the page is open.
   useEffect(() => {
-    const onChange = () => setLangState(currentLang())
+    const onChange = () => {
+      const next = window.preferredLang()
+      const current = langOf(window.location.pathname)
+      if (next === current) return
+      const path = current === 'es' ? window.location.pathname.slice(3) || '/' : window.location.pathname
+      window.location.replace(localPath(next, path))
+    }
     window.addEventListener('languagechange', onChange)
     return () => window.removeEventListener('languagechange', onChange)
   }, [])
 
-  useEffect(() => {
-    document.documentElement.lang = lang
-  }, [lang])
-
-  return <LangContext.Provider value={{ lang, setLang, t }}>{children}</LangContext.Provider>
+  return <LangContext.Provider value={{ lang, t: content[lang] }}>{children}</LangContext.Provider>
 }
 
 export const useLang = () => useContext(LangContext)
 
-const setMeta = (selector, value) => document.querySelector(selector)?.setAttribute('content', value)
+// The current page as a key of `routes` ('/about'), without language prefix or trailing slash.
+export function usePagePath() {
+  return useLocation().pathname.replace(/(.)\/$/, '$1')
+}
 
-// Per-page <title>, description and Open Graph tags in the current language.
-// `key` is one of content[lang].pageMeta; null falls back to the site-wide meta.
-export function usePageMeta(key) {
-  const { t, lang } = useLang()
+// Swaps the <head> tags when the visitor moves to another page. The first page already has them (prerendered).
+export function useHead() {
+  const { lang } = useLang()
+  const path = usePagePath()
   useEffect(() => {
-    const m = (key && t.pageMeta[key]) || t.meta
-    const description = m.description || t.meta.description
-    document.title = m.title
-    setMeta('meta[name="description"]', description)
-    setMeta('meta[property="og:title"]', m.title)
-    setMeta('meta[property="og:description"]', description)
-    setMeta('meta[property="og:locale"]', lang === 'es' ? 'es_US' : 'en_US')
-  }, [key, t, lang])
+    document.documentElement.lang = lang
+    const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute('href')
+    const html = headTags(lang, path)
+    if (routes[path] && canonical && html.includes(`rel="canonical" href="${canonical}"`)) return
+    document.querySelectorAll('head [data-seo]').forEach((el) => el.remove())
+    document.head.insertAdjacentHTML('beforeend', html)
+  }, [lang, path])
 }

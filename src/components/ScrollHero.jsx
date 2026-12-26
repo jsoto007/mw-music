@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import { heroClips, storyFrames } from '../content'
 import { getLenis } from '../smoothScroll'
@@ -9,6 +9,13 @@ import { getLenis } from '../smoothScroll'
 //  3. Three panels (Live / Sound / Tour) swap in with a big word, a label, a caption and new footage.
 const INTRO_END = 0.22 // share of the scroll used to shrink the video into the card
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+
+// Browser-only values: `fallback` is used in the prerendered HTML, then React re-renders with the real one.
+const noSubscribe = () => () => {}
+const useBrowserValue = (read, fallback) => useSyncExternalStore(noSubscribe, read, () => fallback)
+const readReduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+let narrow // decided once, so resizing doesn't swap the video files
+const readNarrow = () => (narrow ??= window.innerWidth < 768)
 
 export default function ScrollHero({ t }) {
   const sectionRef = useRef(null)
@@ -21,8 +28,9 @@ export default function ScrollHero({ t }) {
   const [panel, setPanel] = useState(-1) // -1 = intro, 0..2 = story panels
   const [clip, setClip] = useState(0)
   const [started, setStarted] = useState(false) // start loading story media once the user scrolls
-  const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [mobile] = useState(() => window.innerWidth < 768)
+  const hydrated = useBrowserValue(() => true, false) // no video is requested before we know the screen size
+  const reduced = useBrowserValue(readReduced, false)
+  const mobile = useBrowserValue(readNarrow, false)
   const panels = t.story.panels
 
   // Scroll progress drives the shrink and the active panel. Only compositor-friendly properties
@@ -94,7 +102,7 @@ export default function ScrollHero({ t }) {
   // The hero is hidden from panel 2 on, so pause it there to save decoding work while scrolling.
   const heroVisible = panel <= 0
   useEffect(() => {
-    if (reduced) return
+    if (reduced || !hydrated) return
     videoRefs.current.forEach((v, i) => {
       if (!v) return
       if (i === clip && heroVisible) { v.play().catch(() => {}) } else v.pause()
@@ -102,7 +110,7 @@ export default function ScrollHero({ t }) {
     if (!heroVisible) return
     const id = setTimeout(() => setClip((c) => (c + 1) % heroClips.length), (heroClips[clip].seconds + 2) * 1000)
     return () => clearTimeout(id)
-  }, [clip, reduced, heroVisible])
+  }, [clip, reduced, heroVisible, hydrated])
   // Restart a clip from the beginning when it becomes the active one.
   useEffect(() => {
     const v = videoRefs.current[clip]
@@ -118,7 +126,7 @@ export default function ScrollHero({ t }) {
     })
   }, [panel, started, reduced])
   const nextClip = () => setClip((c) => (c + 1) % heroClips.length)
-  const loadClip = (i) => !reduced && (i === clip || i === (clip + 1) % heroClips.length)
+  const loadClip = (i) => hydrated && !reduced && (i === clip || i === (clip + 1) % heroClips.length)
 
   const inStory = panel >= 0
 
