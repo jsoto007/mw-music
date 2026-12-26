@@ -19,7 +19,7 @@ startSmoothScroll()
 if (import.meta.hot) import.meta.hot.dispose(stopSmoothScroll)
 
 function Layout() {
-  const { t, lang, setLang } = useLang()
+  const { t, lang } = useLang()
   const { pathname, hash } = useLocation()
 
   // New page: jump to the top (or to the #section in the URL).
@@ -35,7 +35,7 @@ function Layout() {
 
   return (
     <>
-      <Navbar t={t} lang={lang} setLang={setLang} />
+      <Navbar t={t} />
       <main>
         <Outlet />
       </main>

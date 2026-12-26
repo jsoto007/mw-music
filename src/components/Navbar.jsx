@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 
-export default function Navbar({ t, lang, setLang }) {
+export default function Navbar({ t }) {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
@@ -22,21 +22,6 @@ export default function Navbar({ t, lang, setLang }) {
     ['/portfolio', t.nav.portfolio],
     ['/contact', t.nav.contact],
   ]
-
-  const LangToggle = () => (
-    <div className="flex items-center rounded-full border border-ink/10 p-0.5 text-xs font-semibold tracking-wider">
-      {['en', 'es'].map((l) => (
-        <button
-          key={l}
-          onClick={() => setLang(l)}
-          aria-pressed={lang === l}
-          className={`rounded-full px-3 py-1 uppercase transition ${lang === l ? 'bg-gold-400 text-ink' : 'text-ink/70 hover:text-ink'}`}
-        >
-          {l}
-        </button>
-      ))}
-    </div>
-  )
 
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 border-b ${open ? 'border-ink/10 bg-paper' : scrolled ? 'border-ink/10 bg-paper/95 md:bg-paper/85 md:backdrop-blur-md' : 'border-transparent bg-paper'}`}>
@@ -65,9 +50,8 @@ export default function Navbar({ t, lang, setLang }) {
           ))}
         </div>
 
-        <div className="hidden items-center gap-4 lg:flex">
-          <LangToggle />
-          <Link to="/contact" className="rounded-full bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 px-5 py-2.5 text-sm font-semibold text-ink shadow-lg shadow-gold-500/20 transition hover:brightness-110">
+        <div className="hidden lg:block">
+          <Link to="/contact" className="block rounded-full bg-gradient-to-r from-gold-300 via-gold-400 to-gold-500 px-5 py-2.5 text-sm font-semibold text-ink shadow-lg shadow-gold-500/20 transition hover:brightness-110">
             {t.nav.cta}
           </Link>
         </div>
@@ -92,12 +76,9 @@ export default function Navbar({ t, lang, setLang }) {
               </NavLink>
             ))}
           </div>
-          <div className="flex items-center justify-between">
-            <LangToggle />
-            <Link to="/contact" className="rounded-full bg-gold-400 px-5 py-2.5 text-sm font-semibold text-ink">
-              {t.nav.cta}
-            </Link>
-          </div>
+          <Link to="/contact" className="block rounded-full bg-gold-400 px-5 py-3 text-center text-sm font-semibold text-ink">
+            {t.nav.cta}
+          </Link>
         </div>
       )}
     </header>
