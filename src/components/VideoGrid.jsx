@@ -12,7 +12,7 @@ function VideoCard({ v, lang, t }) {
   }
 
   return (
-    <figure className={`reveal group relative overflow-hidden rounded-3xl border border-white/10 bg-coal ${v.full ? 'aspect-video md:col-span-3 md:aspect-auto md:h-[520px]' : v.wide ? 'aspect-video md:col-span-2 md:aspect-auto md:h-[440px]' : 'aspect-[4/5] md:aspect-auto md:h-[440px]'}`}>
+    <figure className={`reveal group relative overflow-hidden rounded-3xl border border-ink/10 bg-coal ${v.full ? 'aspect-video md:col-span-3 md:aspect-auto md:h-[520px]' : v.wide ? 'aspect-video md:col-span-2 md:aspect-auto md:h-[440px]' : 'aspect-[4/5] md:aspect-auto md:h-[440px]'}`}>
       <video
         ref={ref}
         src={v.src}

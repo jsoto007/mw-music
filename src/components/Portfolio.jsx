@@ -35,7 +35,7 @@ export default function Portfolio({ t, lang, preview, kicker, title, lead }) {
                 role="tab"
                 aria-selected={filter === key}
                 onClick={() => setFilter(key)}
-                className={`rounded-full border px-5 py-2 text-sm font-semibold transition ${filter === key ? 'border-gold-400 bg-gold-400 text-ink' : 'border-white/15 text-white/70 hover:border-gold-400/60 hover:text-white'}`}
+                className={`rounded-full border px-5 py-2 text-sm font-semibold transition ${filter === key ? 'border-gold-400 bg-gold-400 text-ink' : 'border-ink/25 text-ink/70 hover:border-gold-600 hover:text-ink'}`}
               >
                 {label}
               </button>
@@ -47,7 +47,7 @@ export default function Portfolio({ t, lang, preview, kicker, title, lead }) {
             <button
               key={img.src}
               onClick={() => setActive(i)}
-              className={`reveal is-visible group relative overflow-hidden rounded-2xl border border-white/10 ${img.span || ''}`}
+              className={`reveal is-visible group relative overflow-hidden rounded-2xl border border-ink/10 ${img.span || ''}`}
             >
               <img src={img.src} alt={img.alt[lang]} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent opacity-0 transition group-hover:opacity-100" />
