@@ -16,7 +16,7 @@ npm run build    # production build in dist/
 - `src/pages/`: one file per route: Home (`/`), About (`/about`), Services (`/services`), Portfolio (`/portfolio`), Contact (`/contact`) and a 404 page.
 - `src/components/`: the sections the pages are built from (Navbar, Hero, Marquee, About, Services, Portfolio, VideoGrid, CtaBand, Contact, Footer, PageHeader).
 - `src/i18n.jsx`: the EN/ES language context (`useLang()`).
-- `src/index.css`: brand colors (black, gold, silver), fonts and animations.
+- `src/index.css`: brand colors (light silver backgrounds, black text, gold accents from the logo), fonts and animations.
 - `public/images/`: web-sized photos and the logo.
 - `public/video/portfolio/`: the portfolio clips and their poster images. Add or reorder them in `videos` in `src/content.js`.
 - `public/video/hero/`: the short, muted clips the hero crossfades between (desktop and `-mobile` versions, plus posters). Add, remove or reorder them in `heroClips` in `src/content.js`.

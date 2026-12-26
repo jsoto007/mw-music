@@ -17,7 +17,7 @@ const icons = [
 export default function Services({ t, preview }) {
   const s = t.services
   return (
-    <section id="services" className="relative scroll-mt-20 bg-coal py-28 lg:py-36">
+    <section id="services" className="relative scroll-mt-20 bg-mist py-28 lg:py-36">
       <div className="gold-line absolute inset-x-0 top-0 h-px opacity-40" />
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <SectionHeading kicker={s.kicker} title={s.title} lead={s.lead} center />
@@ -25,16 +25,16 @@ export default function Services({ t, preview }) {
           {s.items.map((item, i) => (
             <article
               key={item.title}
-              className={`reveal group relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-transparent p-8 transition duration-500 hover:-translate-y-1 hover:border-gold-400/40 ${i < 3 ? 'lg:col-span-2' : 'lg:col-span-3'}`}
+              className={`reveal group relative overflow-hidden rounded-3xl border border-ink/10 bg-white p-8 transition duration-500 hover:-translate-y-1 hover:border-gold-400/40 ${i < 3 ? 'lg:col-span-2' : 'lg:col-span-3'}`}
               style={{ transitionDelay: `${i * 60}ms` }}
             >
               <div className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-gold-400/0 blur-2xl transition duration-500 group-hover:bg-gold-400/15" />
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-gold-400/30 bg-gold-400/10 text-gold-300">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-gold-500/50 bg-gold-400/10 text-gold-700">
                 <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">{icons[i]}</svg>
               </div>
-              <p className="mt-6 font-display text-sm tracking-[0.25em] text-white/35">0{i + 1}</p>
-              <h3 className="mt-1 text-xl font-semibold text-white">{item.title}</h3>
-              <p className="mt-3 leading-relaxed text-white/60">{item.body}</p>
+              <p className="mt-6 font-display text-sm tracking-[0.25em] text-ink/65">0{i + 1}</p>
+              <h3 className="mt-1 text-xl font-semibold text-ink">{item.title}</h3>
+              <p className="mt-3 leading-relaxed text-ink/65">{item.body}</p>
             </article>
           ))}
         </div>

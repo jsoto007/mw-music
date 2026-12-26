@@ -4,7 +4,7 @@ import { heroClips, storyFrames } from '../content'
 import { getLenis } from '../smoothScroll'
 
 // Scroll-driven hero. The section is several screens tall with a sticky viewport inside:
-//  1. Intro: full-screen video (crossfading between clips) with the headline and CTAs.
+//  1. Intro: large framed video (crossfading between clips) with the headline and CTAs.
 //  2. As you scroll, the video shrinks into a framed card and the story begins.
 //  3. Three panels (Live / Sound / Tour) swap in with a big word, a label, a caption and new footage.
 const INTRO_END = 0.22 // share of the scroll used to shrink the video into the card
@@ -29,7 +29,7 @@ export default function ScrollHero({ t }) {
   // (transform, opacity) change per frame, layout is measured once (and on resize), and React
   // state is only touched when the panel actually changes.
   useEffect(() => {
-    let top = 0, height = 1, vw = 1, vh = 1, last = { panel: -2, started: false, pe: '' }
+    let top = 0, height = 1, vw = 1, vh = 1, fw = 1, fh = 1, shift = 0, last = { panel: -2, started: false, pe: '' }
     const measure = () => {
       const el = sectionRef.current
       if (!el) return
@@ -37,6 +37,11 @@ export default function ScrollHero({ t }) {
       height = el.offsetHeight
       vw = window.innerWidth
       vh = window.innerHeight
+      // The frame sits below the navbar; `shift` recenters it in the viewport as it shrinks.
+      const f = frameRef.current
+      fw = f.offsetWidth
+      fh = f.offsetHeight
+      shift = vh / 2 - (f.offsetTop + fh / 2)
     }
     const update = (y = window.scrollY) => {
       const p = clamp((y - top) / (height - vh))
@@ -47,9 +52,9 @@ export default function ScrollHero({ t }) {
       // up by the inverse) instead of animating clip-path, so the browser never repaints the video.
       const cw = Math.min(vw * (mobile ? 0.72 : 0.38), 560)
       const ch = Math.min(vh * 0.66, cw * 1.25)
-      const sx = 1 - (1 - cw / vw) * e
-      const sy = 1 - (1 - ch / vh) * e
-      if (frameRef.current) frameRef.current.style.transform = `scale3d(${sx}, ${sy}, 1)`
+      const sx = 1 - (1 - cw / fw) * e
+      const sy = 1 - (1 - ch / fh) * e
+      if (frameRef.current) frameRef.current.style.transform = `translate3d(0, ${shift * e}px, 0) scale3d(${sx}, ${sy}, 1)`
       if (innerRef.current) innerRef.current.style.transform = `scale3d(${1 / sx}, ${1 / sy}, 1)`
       if (introRef.current) {
         introRef.current.style.opacity = String(1 - clamp(s * 2.2))
@@ -119,21 +124,21 @@ export default function ScrollHero({ t }) {
 
   return (
     <section ref={sectionRef} id="top" className="relative h-[420vh]" aria-label={t.ui.intro}>
-      <div className="sticky top-0 h-svh overflow-hidden bg-ink">
+      <div className="sticky top-0 h-svh overflow-hidden bg-paper">
         {/* Decorative gold ellipses behind the story (fade in as the video shrinks) */}
         <div ref={decorRef} className="pointer-events-none absolute inset-0 opacity-0" aria-hidden="true">
           <svg className="absolute inset-0 h-full w-full" preserveAspectRatio="none" viewBox="0 0 100 100">
             {[18, 28, 38, 48].map((r, i) => (
-              <ellipse key={r} cx={i % 2 ? 62 : 38} cy="50" rx={r + 12} ry={r * 0.55} fill="none" stroke="#d9a93a" strokeOpacity=".14" strokeWidth=".12" vectorEffect="non-scaling-stroke" />
+              <ellipse key={r} cx={i % 2 ? 62 : 38} cy="50" rx={r + 12} ry={r * 0.55} fill="none" stroke="#b98a22" strokeOpacity=".4" strokeWidth=".12" vectorEffect="non-scaling-stroke" />
             ))}
           </svg>
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(217,169,58,.08),transparent_60%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(217,169,58,.16),transparent_60%)]" />
         </div>
 
         {/* The hero video. Scaling the frame shrinks it into the panel-1 card. */}
         <div
           ref={frameRef}
-          className={`absolute inset-0 overflow-hidden transition-opacity duration-700 will-change-transform ${panel > 0 ? 'opacity-0' : 'opacity-100'}`}
+          className={`absolute inset-x-3 bottom-3 top-20 overflow-hidden rounded-3xl bg-ink transition-opacity duration-700 will-change-transform md:inset-x-5 md:bottom-5 ${panel > 0 ? 'opacity-0' : 'opacity-100'}`}
         >
           <div ref={innerRef} className="absolute inset-0 will-change-transform">
           {heroClips.map((c, i) => (
@@ -167,7 +172,7 @@ export default function ScrollHero({ t }) {
           return frames.map((f, fi) => (
             <div
               key={`${pi}-${fi}`}
-              className={`absolute overflow-hidden rounded-[4px] shadow-2xl shadow-black/60 transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] ${
+              className={`absolute overflow-hidden rounded-[4px] shadow-2xl shadow-ink/30 transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] ${
                 fi === 0
                   ? 'left-[6%] top-[14%] h-[38vh] w-[52vw] md:left-[14%] md:top-[14%] md:h-[64vh] md:w-[26vw]'
                   : 'right-[6%] top-[46%] h-[34vh] w-[48vw] md:right-[15%] md:top-[23%] md:h-[58vh] md:w-[24vw]'
@@ -193,11 +198,11 @@ export default function ScrollHero({ t }) {
           {panels.map((p, pi) => (
             <div key={p.word} className="absolute inset-x-0 flex items-center justify-center">
               <span
-                className={`absolute left-6 hidden font-serif text-4xl italic text-white/85 transition-[opacity,transform] duration-700 md:block lg:left-10 ${panel === pi ? 'translate-x-0 opacity-100' : '-translate-x-6 opacity-0'}`}
+                className={`absolute left-6 hidden font-serif text-3xl italic text-ink/85 transition-[opacity,transform] duration-700 xl:block ${panel === pi ? 'translate-x-0 opacity-100' : '-translate-x-6 opacity-0'}`}
               >
                 {p.label}
               </span>
-              <h2 className="font-display text-[22vw] leading-none tracking-wide text-white [text-shadow:0_8px_40px_rgba(0,0,0,.55)] md:text-[13vw]" aria-hidden={panel !== pi}>
+              <h2 className={`font-display text-[22vw] leading-none tracking-wide md:text-[13vw] ${pi === 0 ? 'text-white [text-shadow:0_4px_30px_rgba(0,0,0,.45)]' : 'text-gold-500'}`} aria-hidden={panel !== pi}>
                 {[...p.word].map((ch, ci) => (
                   <span
                     key={ci}
@@ -208,7 +213,7 @@ export default function ScrollHero({ t }) {
                   </span>
                 ))}
               </h2>
-              <span className={`absolute right-6 hidden text-sm tracking-[0.3em] text-white/70 transition-opacity duration-700 md:block lg:right-10 ${panel === pi ? 'opacity-100' : 'opacity-0'}`}>
+              <span className={`absolute right-6 hidden text-sm tracking-[0.3em] text-ink/70 transition-opacity duration-700 lg:block lg:right-10 ${panel === pi ? 'opacity-100' : 'opacity-0'}`}>
                 0{pi + 1} / 0{panels.length}
               </span>
             </div>
@@ -218,63 +223,63 @@ export default function ScrollHero({ t }) {
         {/* Caption under the frames */}
         <div className="pointer-events-none absolute inset-x-6 bottom-14 text-center md:bottom-24">
           {panels.map((p, pi) => (
-            <p key={p.word} className={`absolute inset-x-0 text-xs font-medium uppercase tracking-[0.25em] text-white/80 transition-[opacity,transform] duration-700 sm:text-sm ${panel === pi ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}>
+            <p key={p.word} className={`absolute inset-x-0 text-xs font-medium uppercase tracking-[0.25em] text-ink/80 transition-[opacity,transform] duration-700 sm:text-sm ${panel === pi ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0'}`}>
               {p.caption}
             </p>
           ))}
         </div>
 
         {/* Bottom-left tagline and panel progress */}
-        <div className={`absolute bottom-8 left-6 hidden text-[11px] md:block uppercase tracking-[0.3em] text-white/50 transition-opacity duration-700 lg:left-10 ${inStory ? 'opacity-100' : 'opacity-0'}`}>
-          <p className="text-gold-300">{t.story.tagline[0]}</p>
+        <div className={`absolute bottom-8 left-6 hidden text-[11px] xl:block uppercase tracking-[0.3em] text-ink/65 transition-opacity duration-700 lg:left-10 ${inStory ? 'opacity-100' : 'opacity-0'}`}>
+          <p className="text-gold-700">{t.story.tagline[0]}</p>
           <p className="mt-1">{t.story.tagline[1]}</p>
           <div className="mt-4 flex gap-2">
             {panels.map((p, pi) => (
-              <span key={p.word} className={`h-px transition-all duration-500 ${panel === pi ? 'w-12 bg-gold-400' : 'w-5 bg-white/30'}`} />
+              <span key={p.word} className={`h-px transition-all duration-500 ${panel === pi ? 'w-12 bg-gold-500' : 'w-5 bg-ink/30'}`} />
             ))}
           </div>
         </div>
 
         {/* Intro: headline and CTAs over the full-screen video */}
-        <div ref={introRef} className="absolute inset-0 flex will-change-[opacity,transform] flex-col items-center justify-center px-6 text-center">
-          <p className="animate-rise mb-6 text-xs font-semibold uppercase tracking-[0.35em] text-gold-300" style={{ animationDelay: '.1s' }}>
+        <div ref={introRef} className="absolute inset-x-3 bottom-3 top-20 flex will-change-[opacity,transform] flex-col items-center justify-center px-6 text-center">
+          <p className="animate-rise mb-4 text-[11px] font-semibold uppercase tracking-[0.3em] sm:mb-6 sm:text-xs sm:tracking-[0.35em] text-gold-300" style={{ animationDelay: '.1s' }}>
             {t.hero.eyebrow}
           </p>
-          <h1 className="animate-rise font-display text-6xl leading-[0.92] tracking-wide sm:text-7xl lg:text-[6.5rem] xl:text-[7.5rem]" style={{ animationDelay: '.25s' }}>
+          <h1 className="animate-rise font-display text-5xl leading-[0.92] tracking-wide sm:text-7xl lg:text-[6.5rem] xl:text-[7.5rem]" style={{ animationDelay: '.25s' }}>
             <span className="block text-silver-gradient">{t.hero.title[0]} {t.hero.title[1]}</span>
-            <span className="mt-1 block font-serif text-5xl normal-case italic tracking-normal text-gold-200 sm:text-6xl lg:text-7xl">{t.hero.titleAccent}</span>
+            <span className="mt-1 block font-serif text-4xl normal-case italic tracking-normal text-gold-200 sm:text-6xl lg:text-7xl">{t.hero.titleAccent}</span>
           </h1>
-          <span className="animate-rise mt-8 h-px w-20 bg-gold-400/70" style={{ animationDelay: '.4s' }} />
-          <p className="animate-rise mt-8 max-w-2xl text-base leading-relaxed text-white/75 sm:text-lg" style={{ animationDelay: '.45s' }}>
+          <span className="animate-rise mt-5 h-px sm:mt-7 w-20 bg-gold-400/70" style={{ animationDelay: '.4s' }} />
+          <p className="animate-rise mt-5 max-w-2xl text-sm leading-relaxed text-white/80 sm:mt-7 sm:text-lg" style={{ animationDelay: '.45s' }}>
             {t.hero.lead}
           </p>
-          <div className="animate-rise mt-10 flex flex-wrap items-center justify-center gap-4" style={{ animationDelay: '.6s' }}>
-            <Link to="/contact" className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-gold-200 via-gold-400 to-gold-500 px-8 py-4 text-sm font-bold uppercase tracking-widest text-ink shadow-xl shadow-gold-500/25 transition hover:brightness-110">
+          <div className="animate-rise mt-6 flex flex-wrap items-center justify-center gap-3 sm:mt-8 sm:gap-4" style={{ animationDelay: '.6s' }}>
+            <Link to="/contact" className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-gold-200 via-gold-400 to-gold-500 px-7 py-3 text-xs sm:px-8 sm:py-4 sm:text-sm font-bold uppercase tracking-widest text-ink shadow-xl shadow-gold-500/25 transition hover:brightness-110">
               {t.hero.primary}
               <svg className="h-4 w-4 transition group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5"><path d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" /></svg>
             </Link>
-            <Link to="/portfolio" className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-ink/30 px-8 py-4 text-sm font-bold uppercase tracking-widest text-white transition hover:border-gold-300 hover:text-gold-200">
+            <Link to="/portfolio" className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-ink/30 px-7 py-3 text-xs sm:px-8 sm:py-4 sm:text-sm font-bold uppercase tracking-widest text-white transition hover:border-gold-300 hover:text-gold-200">
               {t.hero.secondary}
             </Link>
           </div>
 
-          {/* Clip indicators + scroll cue */}
-          <div className="absolute bottom-8 flex flex-col items-center gap-4">
-            {!reduced && (
-              <div className="flex gap-2">
-                {heroClips.map((c, i) => (
-                  <button key={c.src} onClick={() => setClip(i)} aria-label={`${t.ui.video} ${i + 1}`} aria-current={i === clip} className="py-2.5">
-                    <span className="block h-0.5 w-8 overflow-hidden rounded-full bg-white/20">
-                      <span
-                        key={i === clip ? `on-${clip}` : 'off'}
-                        className={`block h-full bg-gold-400 ${i === clip ? 'hero-progress' : 'w-0'}`}
-                        style={i === clip ? { animationDuration: `${c.seconds}s` } : undefined}
-                      />
-                    </span>
-                  </button>
-                ))}
-              </div>
-            )}
+          {/* Clip indicators, then a scroll cue where the screen is tall enough for it */}
+          {!reduced && (
+            <div className="mt-4 flex gap-2 sm:mt-6">
+              {heroClips.map((c, i) => (
+                <button key={c.src} onClick={() => setClip(i)} aria-label={`${t.ui.video} ${i + 1}`} aria-current={i === clip} className="py-2.5">
+                  <span className="block h-0.5 w-8 overflow-hidden rounded-full bg-white/20">
+                    <span
+                      key={i === clip ? `on-${clip}` : 'off'}
+                      className={`block h-full bg-gold-400 ${i === clip ? 'hero-progress' : 'w-0'}`}
+                      style={i === clip ? { animationDuration: `${c.seconds}s` } : undefined}
+                    />
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="absolute bottom-6 hidden flex-col items-center gap-3 md:[@media(min-height:860px)]:flex">
             <span className="text-[11px] uppercase tracking-[0.35em] text-white/60">{t.hero.scroll}</span>
             <span className="h-8 w-px overflow-hidden bg-white/15"><span className="scroll-line block h-1/2 w-full bg-gold-300" /></span>
           </div>
