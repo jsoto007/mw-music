@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Concept B · Spotlight · WM Music</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root { --black: #050505; --ink: #0d0c0a; --gold: #e2b04a; --gold-2: #f6d98b; --gold-3: #a77a1f; --silver: #c9ccd1; --mute: #8b8680;
+    --foil: linear-gradient(100deg, #a77a1f 0%, #f6d98b 25%, #fff4cf 40%, #d9a93a 58%, #f3dc94 78%, #a77a1f 100%);
+    --display: "Anton", Impact, sans-serif; --serif: "Instrument Serif", Georgia, serif; --sans: "Inter", system-ui, sans-serif; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--black); color: #f3efe8; font-family: var(--sans); font-weight: 300; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  img, video { display: block; }
+  .foil { background: var(--foil); background-size: 220% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: foil 7s linear infinite; }
+  @keyframes foil { to { background-position: 220% center; } }
+  .wrap { width: min(1400px, 92vw); margin: 0 auto; }
+  .kicker { font-size: 11px; letter-spacing: .4em; text-transform: uppercase; color: var(--gold); font-weight: 500; }
+
+  /* custom cursor */
+  .cursor { position: fixed; top: 0; left: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); mix-blend-mode: difference; pointer-events: none; z-index: 200; transform: translate(-50%, -50%); transition: width .3s, height .3s, opacity .3s; opacity: 0; }
+  .cursor.big { width: 80px; height: 80px; }
+
+  nav { position: fixed; inset: 0 0 auto; z-index: 80; mix-blend-mode: difference; }
+  nav .wrap { display: flex; justify-content: space-between; align-items: center; height: 90px; }
+  .logo { font-family: var(--display); font-size: 28px; letter-spacing: .02em; }
+  .logo span { font-family: var(--serif); font-style: italic; font-size: 22px; margin-left: 6px; }
+  .menu { display: flex; gap: 34px; font-size: 12px; letter-spacing: .24em; text-transform: uppercase; }
+  .pill { border: 1px solid currentColor; border-radius: 999px; padding: 12px 22px; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; }
+
+  /* HERO: the video shows only through the giant letters, then you fly through the "O" */
+  .hero { height: 340vh; position: relative; }
+  .hero .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hero .shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 60%, transparent 30%, rgba(0,0,0,.65)), linear-gradient(180deg, rgba(0,0,0,.35), transparent 30%, transparent 60%, rgba(0,0,0,.85)); opacity: 0; }
+  .mask { position: absolute; inset: 0; background: var(--black); mix-blend-mode: multiply; display: grid; place-items: center; transform-origin: 50.5% 52%; will-change: transform; }
+  .mask h1 { font-family: var(--display); font-weight: 400; color: #fff; font-size: 21vw; line-height: .8; letter-spacing: -.01em; text-align: center; white-space: nowrap; }
+  .outline { position: absolute; inset: 0; display: grid; place-items: center; transform-origin: 50.5% 52%; pointer-events: none; will-change: transform; }
+  .outline h1 { font-family: var(--display); font-weight: 400; font-size: 21vw; line-height: .8; white-space: nowrap; color: transparent; -webkit-text-stroke: 1px rgba(246,217,139,.7); }
+  .mask small { position: absolute; left: 0; right: 0; bottom: 9vh; text-align: center; color: #fff; font-family: var(--sans); font-size: 11px; letter-spacing: .5em; }
+  .beams { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; }
+  .beam { position: absolute; top: -20%; width: 34vw; height: 140%; background: linear-gradient(180deg, rgba(246,217,139,.35), rgba(226,176,74,.06) 60%, transparent); filter: blur(18px); transform-origin: top center; clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); }
+  .beam.l { left: 4%; animation: sway 7s ease-in-out infinite alternate; }
+  .beam.r { right: 4%; animation: sway 8s ease-in-out infinite alternate-reverse; }
+  @keyframes sway { from { transform: rotate(-14deg); } to { transform: rotate(10deg); } }
+  .copy { position: absolute; inset: auto 0 9vh; opacity: 0; transform: translateY(40px); }
+  .copy .wrap { display: grid; grid-template-columns: 1.3fr .7fr; align-items: end; gap: 40px; }
+  .copy h2 { font-family: var(--display); font-weight: 400; font-size: clamp(56px, 7.4vw, 128px); line-height: .9; text-transform: uppercase; }
+  .copy h2 em { font-family: var(--serif); font-style: italic; text-transform: none; font-size: .92em; }
+  .copy p { color: #d8d2c8; line-height: 1.7; font-size: 16px; margin-bottom: 26px; }
+  .btn { display: inline-flex; gap: 12px; align-items: center; background: var(--gold); color: #000; font-weight: 600; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; padding: 18px 30px; border-radius: 999px; transition: transform .3s, box-shadow .3s; box-shadow: 0 0 0 0 rgba(226,176,74,.5); }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 0 60px 4px rgba(226,176,74,.45); }
+  .btn.ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); margin-left: 10px; }
+
+  /* SCROLL-FILLED STATEMENT */
+  .statement { padding: 200px 0 160px; }
+  .statement p { font-family: var(--display); font-size: clamp(44px, 6.2vw, 108px); line-height: 1; text-transform: uppercase; }
+  .statement p span { color: #262421; transition: color .25s; }
+  .statement p span.on { color: #f3efe8; }
+  .statement p span.g.on { color: var(--gold); }
+
+  /* STATS */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: #1c1a17; border-block: 1px solid #1c1a17; }
+  .stat { background: var(--black); padding: 60px 34px 50px; position: relative; overflow: hidden; }
+  .stat b { font-family: var(--display); font-weight: 400; font-size: clamp(80px, 9vw, 150px); line-height: .9; -webkit-text-stroke: 1.5px var(--gold); color: transparent; display: block; position: relative; }
+  .stat b::after { content: attr(data-v); position: absolute; inset: 0; color: var(--gold); clip-path: inset(100% 0 0 0); transition: clip-path 1.6s cubic-bezier(.7,0,.2,1); }
+  .stat.in b::after { clip-path: inset(0 0 0 0); }
+  .stat span { display: block; margin-top: 18px; color: var(--mute); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; line-height: 1.6; }
+
+  /* SERVICES with full-bleed background swap */
+  .services { position: relative; padding: 140px 0; min-height: 100vh; overflow: hidden; }
+  .services .bg { position: absolute; inset: 0; }
+  .services .bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.12); transition: opacity .8s, transform 1.6s cubic-bezier(.2,.7,.2,1); filter: saturate(1.1) contrast(1.05); }
+  .services .bg img.on { opacity: .42; transform: scale(1); }
+  .services .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5,5,5,.92) 20%, rgba(5,5,5,.4)); }
+  .services .wrap { position: relative; }
+  .svc { list-style: none; margin-top: 50px; }
+  .svc li { display: flex; align-items: baseline; gap: 34px; padding: 14px 0; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .svc li i { font-style: normal; font-size: 13px; color: var(--gold); font-weight: 500; width: 40px; }
+  .svc li h3 { font-family: var(--display); font-weight: 400; font-size: clamp(46px, 6.4vw, 108px); line-height: 1; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1px rgba(243,239,232,.45); transition: color .4s, -webkit-text-stroke-color .4s, transform .6s cubic-bezier(.2,.7,.2,1); }
+  .svc li p { max-width: 300px; font-size: 14px; color: var(--mute); line-height: 1.6; opacity: 0; transform: translateX(-10px); transition: all .5s; margin-left: auto; }
+  .svc li.on h3 { color: #fff; -webkit-text-stroke-color: transparent; transform: translateX(20px); }
+  .svc li.on p { opacity: 1; transform: none; color: #ddd; }
+
+  /* PORTFOLIO: 3D wall that flattens as you scroll */
+  .wall { height: 240vh; position: relative; }
+  .wall .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; perspective: 1400px; display: grid; place-items: center; }
+  .wall .title { position: absolute; z-index: 3; text-align: center; pointer-events: none; }
+  .wall .title h2 { font-family: var(--display); font-weight: 400; font-size: clamp(70px, 12vw, 220px); line-height: .85; text-transform: uppercase; text-shadow: 0 10px 60px rgba(0,0,0,.8); }
+  .wall .title h2 em { font-family: var(--serif); text-transform: none; font-weight: 400; }
+  .grid3d { display: grid; grid-template-columns: repeat(5, 22vw); gap: 1.4vw; transform-style: preserve-3d; will-change: transform; }
+  .grid3d > * { aspect-ratio: 4/5; overflow: hidden; border-radius: 6px; background: #111; }
+  .grid3d img, .grid3d video { width: 100%; height: 100%; object-fit: cover; }
+  .wall .vign { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(5,5,5,.15), rgba(5,5,5,.9) 75%); pointer-events: none; z-index: 2; }
+
+  /* FOUNDER */
+  .founder { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+  .founder .ph { position: relative; overflow: hidden; }
+  .founder .ph img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.15); transition: filter 1.2s; }
+  .founder .ph:hover img { filter: grayscale(0); }
+  .founder .ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 60%, var(--black)); }
+  .founder .tx { padding: 12vh 6vw; display: flex; flex-direction: column; justify-content: center; }
+  .founder blockquote { font-family: var(--serif); font-size: clamp(40px, 4.4vw, 74px); line-height: 1.02; margin: 30px 0 40px; }
+  .founder blockquote em { color: var(--gold); }
+  .founder p { color: var(--mute); line-height: 1.8; max-width: 520px; margin-bottom: 14px; }
+  .sig { margin-top: 30px; font-family: var(--serif); font-style: italic; font-size: 34px; }
+  .sig small { display: block; font-family: var(--sans); font-style: normal; font-size: 11px; letter-spacing: .3em; color: var(--gold); text-transform: uppercase; margin-top: 4px; }
+
+  /* CTA with cursor spotlight */
+  .cta { position: relative; height: 100vh; display: grid; place-items: center; overflow: hidden; text-align: center; background: #000; }
+  .cta .lit { position: absolute; inset: 0; background: url(/images/stage-blue-flames.jpg) center/cover; opacity: 1; filter: brightness(1.5) saturate(1.2); }
+  .cta::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle 420px at var(--x, 50%) var(--y, 50%), rgba(226,176,74,.12), rgba(0,0,0,.55) 45%, rgba(0,0,0,.94) 85%); pointer-events: none; z-index: 1; }
+  .cta > div:last-child { position: relative; z-index: 2; }
+  .cta h2 { position: relative; font-family: var(--display); font-weight: 400; font-size: clamp(80px, 15vw, 280px); line-height: .82; text-transform: uppercase; }
+  .cta p { position: relative; color: #cfc9bf; margin: 30px auto 36px; max-width: 460px; line-height: 1.7; }
+  footer { border-top: 1px solid #1c1a17; padding: 34px 0; font-size: 12px; color: var(--mute); letter-spacing: .08em; }
+  footer .wrap { display: flex; justify-content: space-between; }
+  .concept-tag { position: fixed; right: 18px; bottom: 18px; z-index: 90; background: var(--gold); color: #000; font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; padding: 10px 16px; border-radius: 999px; }
+
+  @media (max-width: 900px) {
+    .menu { display: none; } .cursor { display: none; }
+    .copy .wrap { grid-template-columns: 1fr; } .btn.ghost { margin: 10px 0 0; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .svc li p { display: none; }
+    .grid3d { grid-template-columns: repeat(3, 40vw); }
+    .founder { grid-template-columns: 1fr; } .founder .ph { height: 70vh; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<nav><div class="wrap">
+  <a class="logo" href="#">WM<span>music</span></a>
+  <div class="menu"><a href="#services">Services</a><a href="#work">Work</a><a href="#founder">Founder</a></div>
+  <a class="pill" href="#contact">Book us</a>
+</div></nav>
+
+<section class="hero" id="hero">
+  <div class="stage">
+    <video autoplay muted loop playsinline poster="/video/hero/stadium.jpg"><source src="/video/hero/stadium.mp4" type="video/mp4" /></video>
+    <div class="shade" id="shade"></div>
+    <div class="mask" id="mask"><h1>NO&nbsp;LIMITS</h1><small>SCROLL TO GO LIVE</small></div>
+    <div class="outline" id="outline"><h1>NO&nbsp;LIMITS</h1></div>
+    <div class="beams" id="beams"><div class="beam l"></div><div class="beam r"></div></div>
+    <div class="copy" id="copy"><div class="wrap">
+      <div><div class="kicker" style="margin-bottom:18px">WM Music Entertainment · Bronx, NY</div><h2>Two decades<br>of <em class="foil">experience.</em></h2></div>
+      <div><p>Live event technical production, professional audio and teleprompter operation from the crew behind Latin music’s biggest stages.</p><a class="btn" href="#contact">Request services →</a><a class="btn ghost" href="#work">See the work</a></div>
+    </div></div>
+  </div>
+</section>
+
+<section class="statement wrap"><p id="statement">Every great show depends on the people <span class="g">you never see.</span> For twenty years we’ve been <span class="g">behind the stage</span> making the night feel effortless.</p></section>
+
+<div class="stats">
+  <div class="stat"><b data-v="20+">20+</b><span>Years in the<br>music industry</span></div>
+  <div class="stat"><b data-v="~10">~10</b><span>Years on teleprompter<br>for Romeo Santos</span></div>
+  <div class="stat"><b data-v="2016">2016</b><span>WM Music<br>founded</span></div>
+  <div class="stat"><b data-v="NYC">NYC</b><span>Bronx based,<br>touring worldwide</span></div>
+</div>
+
+<section class="services" id="services">
+  <div class="bg" id="svcBg">
+    <img class="on" src="/images/stage-orange-flames.jpg" alt="" /><img src="/images/console-lighting.jpg" alt="" /><img src="/images/founder-teleprompter.jpg" alt="" /><img src="/images/load-in.jpg" alt="" /><img src="/images/operator-laptop.jpg" alt="" />
+  </div>
+  <div class="wrap">
+    <div class="kicker">What we do</div>
+    <ul class="svc" id="svc">
+      <li class="on"><i>01</i><h3>Live production</h3><p>Planning and running the technical side of concerts and events, from stage setup to show call.</p></li>
+      <li><i>02</i><h3>Pro audio</h3><p>Experienced sound engineering for live shows, rehearsals and special events.</p></li>
+      <li><i>03</i><h3>Teleprompter</h3><p>Arena-tested lyric and script prompting, synchronized with the show in real time.</p></li>
+      <li><i>04</i><h3>Touring support</h3><p>Reliable crew support on the road, city after city, night after night.</p></li>
+      <li><i>05</i><h3>Show tech consulting</h3><p>Guidance on gear, workflows and show technology for artists, venues and promoters.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="wall" id="work">
+  <div class="stage">
+    <div class="vign"></div>
+    <div class="title"><div class="kicker">Portfolio</div><h2>On tour.<br><em class="foil">On cue.</em></h2></div>
+    <div class="grid3d" id="grid3d">
+      <img src="/images/stage-purple.jpg" alt="" /><img src="/images/crew-stage.jpg" alt="" /><video autoplay muted loop playsinline src="/video/portfolio/festival-crowd.mp4" poster="/video/portfolio/festival-crowd.jpg"></video><img src="/images/foh-green.jpg" alt="" /><img src="/images/stage-red-flames.jpg" alt="" />
+      <img src="/images/backstage.jpg" alt="" /><img src="/images/stage-fire-curtain.jpg" alt="" /><img src="/images/stage-arch.jpg" alt="" /><video autoplay muted loop playsinline src="/video/portfolio/live-performance.mp4" poster="/video/portfolio/live-performance.jpg"></video><img src="/images/arena-crowd.jpg" alt="" />
+      <img src="/images/operator-laptop.jpg" alt="" /><img src="/images/stage-orange-flames.jpg" alt="" /><img src="/images/founder-teleprompter.jpg" alt="" /><img src="/images/crew-aventura.jpg" alt="" /><img src="/images/stage-blue-flames.jpg" alt="" />
+    </div>
+  </div>
+</section>
+
+<section class="founder" id="founder">
+  <div class="ph"><img src="/images/founder-teleprompter.jpg" alt="Wilfredo Medina at the teleprompter" /></div>
+  <div class="tx">
+    <div class="kicker">The founder</div>
+    <blockquote>“Every great show depends on the people <em>you never see.</em>”</blockquote>
+    <p>Wilfredo Medina started as a sound technician with Aventura in the group’s early years. For about a decade he has run the teleprompter for Romeo Santos, with credits alongside Grupo Vena and D Element by Lenny Santos.</p>
+    <p>In 2016 he founded WM Music Entertainment Corp. in the Bronx.</p>
+    <div class="sig">Wilfredo Medina<small>Founder · WM Music Entertainment</small></div>
+  </div>
+</section>
+
+<section class="cta" id="contact">
+  <div class="lit" id="lit"></div>
+  <div>
+    <div class="kicker" style="position:relative">Planning a tour or a live event?</div>
+    <h2 class="foil">Let’s go<br>live.</h2>
+    <p>Tell us about your production and we’ll put two decades of experience to work for you.</p>
+    <a class="btn" href="#">Start a conversation →</a>
+  </div>
+</section>
+<footer><div class="wrap"><span>© WM Music Entertainment Corp. · Two decades of experience. One passion. No limits.</span><span>Design concept B · Spotlight</span></div></footer>
+<a class="concept-tag" href="/concepts/index.html">Concept B · Spotlight</a>
+
+<script>
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+  const $ = s => document.querySelector(s)
+  const hero = $('#hero'), mask = $('#mask'), copy = $('#copy'), shade = $('#shade'), beams = $('#beams')
+  const outline = $('#outline'), vid = document.querySelector('.hero video')
+  const grid = $('#grid3d'), wall = $('#work')
+
+  // split statement into words that light up as you scroll
+  const st = $('#statement')
+  st.innerHTML = [...st.childNodes].map(n => n.nodeType === 3
+    ? n.textContent.split(/(\s+)/).map(w => w.trim() ? `<span>${w}</span>` : w).join('')
+    : n.textContent.split(/(\s+)/).map(w => w.trim() ? `<span class="g">${w}</span>` : w).join('')).join('')
+  const words = [...st.querySelectorAll('span')]
+
+  const frame = () => {
+    const vh = innerHeight
+    // hero: zoom through the letters
+    const r = hero.getBoundingClientRect(), p = clamp(-r.top / (r.height - vh))
+    const z = clamp(p / .55), e = z * z * z
+    mask.style.transform = `scale(${1 + e * 38})`
+    mask.style.opacity = String(1 - clamp((z - .85) / .15))
+    outline.style.transform = mask.style.transform; outline.style.opacity = String(1 - clamp(z / .3))
+    vid.style.filter = `brightness(${1.9 - .9 * clamp(z / .6)}) saturate(1.2)`
+    shade.style.opacity = String(clamp((p - .45) / .2))
+    beams.style.opacity = String(1 - z)
+    const c = clamp((p - .55) / .2)
+    copy.style.opacity = c; copy.style.transform = `translateY(${40 * (1 - c)}px)`
+
+    // statement words
+    const sr = st.getBoundingClientRect(), sp = clamp((vh * .8 - sr.top) / (sr.height + vh * .3))
+    const n = Math.floor(sp * words.length * 1.05)
+    words.forEach((w, i) => w.classList.toggle('on', i < n))
+
+    // 3D wall flattens
+    const wr = wall.getBoundingClientRect(), wp = clamp(-wr.top / (wr.height - vh))
+    grid.style.transform = `rotateX(${(1 - wp) * 52}deg) rotateZ(${(1 - wp) * -14}deg) translateZ(${-220 + wp * 120}px) translateY(${(0.5 - wp) * 30}vh)`
+    requestAnimationFrame(frame)
+  }
+  frame()
+
+  // stats fill
+  const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add('in')), { threshold: .5 })
+  document.querySelectorAll('.stat').forEach((s, i) => { s.querySelector('b').style.setProperty('--d', i); s.style.transitionDelay = i * 120 + 'ms'; io.observe(s) })
+
+  // services hover swaps background
+  const lis = [...document.querySelectorAll('#svc li')], bgs = [...document.querySelectorAll('#svcBg img')]
+  lis.forEach((li, i) => li.addEventListener('mouseenter', () => { lis.forEach(l => l.classList.remove('on')); bgs.forEach(b => b.classList.remove('on')); li.classList.add('on'); bgs[i].classList.add('on') }))
+
+  // cursor + CTA spotlight
+  const cur = $('#cursor'), lit = $('#lit'), cta = $('#contact')
+  let moved = false
+  const drift = t => { if (moved) return; const b = cta.getBoundingClientRect(); const x = b.width * (.5 + .28 * Math.sin(t / 1400)), y = b.height * (.5 + .18 * Math.cos(t / 1100)); lit.style.setProperty('--x', x + 'px'); lit.style.setProperty('--y', y + 'px'); cta.style.setProperty('--x', x + 'px'); cta.style.setProperty('--y', y + 'px'); requestAnimationFrame(drift) }
+  requestAnimationFrame(drift)
+  addEventListener('mousemove', e => {
+    if (!e.clientX && !e.clientY) return
+    cur.style.opacity = 1
+    cur.style.left = e.clientX + 'px'; cur.style.top = e.clientY + 'px'
+    moved = true; const b = lit.getBoundingClientRect(); for (const el of [lit, cta]) { el.style.setProperty('--x', e.clientX - b.left + 'px'); el.style.setProperty('--y', e.clientY - b.top + 'px') }
+  })
+  document.querySelectorAll('a, .svc li').forEach(el => { el.addEventListener('mouseenter', () => cur.classList.add('big')); el.addEventListener('mouseleave', () => cur.classList.remove('big')) })
+</script>
+</body>
+</html>

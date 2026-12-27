@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Concept C · Console · WM Music</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg: #0e0f10; --panel: #16171a; --panel-2: #1d1f22; --line: #2a2c30; --text: #ece9e2; --mute: #8a8d93;
+    --gold: #f2b53a; --gold-2: #ffd27a; --gold-dim: #6b5220; --red: #ff4b3e; --green: #8bd17c;
+    --sans: "Space Grotesk", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    background-image: radial-gradient(rgba(255,255,255,.035) 1px, transparent 1px); background-size: 22px 22px; }
+  a { color: inherit; text-decoration: none; }
+  img, video, canvas { display: block; }
+  .wrap { width: min(1400px, 94vw); margin: 0 auto; }
+  .mono { font-family: var(--mono); }
+  .tag { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  .tag b { color: var(--gold); font-weight: 500; }
+  .led { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--red); box-shadow: 0 0 10px var(--red); animation: blink 1.2s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .glow { color: var(--gold); text-shadow: 0 0 18px rgba(242,181,58,.55), 0 0 2px rgba(255,210,122,.9); }
+
+  /* status bar */
+  .status { position: fixed; inset: 0 0 auto; z-index: 70; background: rgba(14,15,16,.82); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  .status .wrap { display: grid; grid-template-columns: auto 1fr auto; align-items: center; height: 64px; gap: 30px; }
+  .logo { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: .02em; }
+  .logo i { width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(135deg, var(--gold-2), var(--gold) 50%, #a36f10); display: grid; place-items: center; color: #111; font-style: normal; font-size: 14px; font-weight: 700; }
+  .status nav { display: flex; gap: 28px; justify-content: center; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: var(--mute); }
+  .status nav a:hover { color: var(--gold); }
+  .status .right { display: flex; gap: 22px; align-items: center; }
+  .tc { font-family: var(--mono); font-size: 14px; letter-spacing: .06em; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; padding: 14px 22px; border-radius: 10px; transition: all .25s; }
+  .btn-gold { background: var(--gold); color: #111; box-shadow: 0 0 0 1px #ffd27a inset, 0 10px 30px -10px rgba(242,181,58,.7); }
+  .btn-gold:hover { background: var(--gold-2); box-shadow: 0 0 0 1px #fff3d0 inset, 0 0 40px rgba(242,181,58,.6); }
+  .btn-ghost { border: 1px solid var(--line); color: var(--text); background: var(--panel); }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* hero */
+  .hero { padding: 120px 0 40px; }
+  .hero .grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 50px; align-items: center; min-height: calc(100vh - 220px); }
+  .hero h1 { font-size: clamp(56px, 7vw, 118px); line-height: .92; letter-spacing: -.04em; font-weight: 700; margin: 22px 0 28px; }
+  .hero h1 .cue { position: relative; display: inline-block; color: var(--gold); }
+  .hero h1 .cue::after { content: ""; position: absolute; right: -.18em; top: .12em; bottom: .1em; width: .08em; background: var(--gold); animation: blink 1s steps(2) infinite; box-shadow: 0 0 14px var(--gold); }
+  .hero p { color: #b9b6ae; line-height: 1.7; font-size: 17px; max-width: 500px; margin-bottom: 34px; }
+  .hero .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  /* teleprompter monitor */
+  .monitor { position: relative; border-radius: 22px; padding: 14px; background: linear-gradient(180deg, #2a2b2f, #141518); box-shadow: 0 0 0 1px #34363b, 0 50px 120px -40px rgba(0,0,0,.9), 0 0 120px -40px rgba(242,181,58,.35); }
+  .monitor .bar { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px 12px; }
+  .screen { position: relative; aspect-ratio: 16/11; border-radius: 12px; overflow: hidden; background: #000; }
+  .screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .32; filter: grayscale(.3); }
+  .screen .scan { position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgba(0,0,0,.25) 0 1px, transparent 1px 3px); pointer-events: none; }
+  .screen .lines { position: absolute; inset: 0; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(180deg, transparent, #000 25%, #000 75%, transparent); }
+  .screen .roll { position: absolute; left: 8%; right: 8%; top: 0; will-change: transform; }
+  .screen .roll div { font-size: clamp(26px, 2.8vw, 46px); font-weight: 700; line-height: 1.25; letter-spacing: -.02em; text-transform: uppercase; color: rgba(236,233,226,.28); padding: 10px 0; transition: color .3s, text-shadow .3s; text-align: center; }
+  .screen .roll div.live { color: #fff; text-shadow: 0 0 24px rgba(255,255,255,.35); }
+  .screen .roll div.live.g { color: var(--gold); text-shadow: 0 0 24px rgba(242,181,58,.6); }
+  .screen .readline { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: linear-gradient(90deg, transparent, rgba(242,181,58,.8), transparent); }
+  .screen .readline::before, .screen .readline::after { content: "▶"; position: absolute; top: -9px; left: 10px; color: var(--gold); font-size: 14px; }
+  .screen .readline::after { content: "◀"; left: auto; right: 10px; }
+  .screen .hud { position: absolute; left: 14px; right: 14px; bottom: 12px; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: var(--mute); letter-spacing: .08em; }
+  .monitor .foot { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px 6px 4px; }
+  .knob { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 10px; color: var(--mute); letter-spacing: .1em; text-transform: uppercase; }
+  .knob i { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4a4c52, #1a1b1e); box-shadow: 0 0 0 1px #3a3c41; position: relative; }
+  .knob i::after { content: ""; position: absolute; left: 50%; top: 3px; width: 2px; height: 8px; background: var(--gold); transform-origin: 50% 10px; transform: translateX(-50%) rotate(var(--r, 40deg)); }
+
+  /* waveform */
+  .wave { margin-top: 40px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); padding: 18px 22px; display: grid; grid-template-columns: auto 1fr auto; gap: 26px; align-items: center; }
+  .wave canvas { width: 100%; height: 90px; }
+  .vu { display: flex; gap: 4px; height: 70px; align-items: flex-end; }
+  .vu span { width: 8px; border-radius: 2px; background: linear-gradient(0deg, var(--green) 0 55%, var(--gold) 55% 82%, var(--red) 82%); height: 30%; transition: height .08s; }
+
+  /* section heads */
+  section { padding: 130px 0; }
+  .head { display: flex; justify-content: space-between; align-items: end; gap: 30px; margin-bottom: 50px; }
+  .head h2 { font-size: clamp(42px, 5vw, 80px); line-height: .95; letter-spacing: -.035em; font-weight: 700; margin-top: 14px; }
+  .head p { color: var(--mute); max-width: 360px; line-height: 1.7; }
+
+  /* stats as LED readouts */
+  .readouts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .readout { background: #0a0a0b; border: 1px solid var(--line); border-radius: 14px; padding: 26px 24px; position: relative; overflow: hidden; }
+  .readout b { font-family: var(--mono); font-weight: 700; font-size: clamp(54px, 5.6vw, 92px); line-height: 1; letter-spacing: -.04em; display: block; }
+  .readout b .ghost { position: absolute; color: rgba(242,181,58,.06); text-shadow: none; }
+  .readout span { display: block; margin-top: 16px; font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); line-height: 1.6; }
+  .readout .ch { position: absolute; top: 14px; right: 16px; }
+
+  /* mixer channel strips */
+  .mixer { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: linear-gradient(180deg, var(--panel-2), var(--panel)); }
+  .strip { border-right: 1px solid var(--line); padding: 22px 20px 26px; display: flex; flex-direction: column; gap: 18px; cursor: pointer; transition: background .3s; position: relative; }
+  .strip:last-child { border-right: 0; }
+  .strip:hover, .strip.on { background: linear-gradient(180deg, rgba(242,181,58,.09), transparent 60%); }
+  .strip .top { display: flex; justify-content: space-between; align-items: center; }
+  .strip .ch { font-family: var(--mono); font-size: 12px; color: var(--mute); }
+  .strip .mute { font-family: var(--mono); font-size: 10px; padding: 4px 8px; border-radius: 4px; border: 1px solid var(--line); color: var(--mute); transition: all .3s; }
+  .strip.on .mute { background: var(--gold); color: #111; border-color: var(--gold); box-shadow: 0 0 14px rgba(242,181,58,.6); }
+  .strip .body { display: grid; grid-template-columns: 1fr 34px; gap: 14px; height: 280px; }
+  .strip h3 { font-size: 24px; line-height: 1.1; letter-spacing: -.02em; font-weight: 500; }
+  .strip p { color: var(--mute); font-size: 14px; line-height: 1.6; margin-top: 10px; }
+  .fader { position: relative; border-radius: 6px; background: #0b0b0c; box-shadow: inset 0 0 0 1px #2a2c30; }
+  .fader::before { content: ""; position: absolute; left: 50%; top: 10px; bottom: 10px; width: 2px; background: #2d2f33; transform: translateX(-50%); }
+  .fader .lvl { position: absolute; left: 50%; bottom: 10px; width: 2px; background: var(--gold); transform: translateX(-50%); box-shadow: 0 0 8px var(--gold); height: 0; transition: height 1.4s cubic-bezier(.2,.7,.2,1); }
+  .fader .cap { position: absolute; left: 3px; right: 3px; height: 34px; border-radius: 4px; background: linear-gradient(180deg, #5b5d63, #2b2d31 45%, #1a1b1e 50%, #3a3c41); box-shadow: 0 6px 12px rgba(0,0,0,.6); bottom: 10px; transition: bottom 1.4s cubic-bezier(.2,.7,.2,1); }
+  .fader .cap::after { content: ""; position: absolute; left: 4px; right: 4px; top: 50%; height: 2px; background: var(--gold); }
+  .strip .name { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); border-top: 1px solid var(--line); padding-top: 14px; }
+
+  /* backstage pass */
+  .about { display: grid; grid-template-columns: .85fr 1.15fr; gap: 80px; align-items: center; }
+  .pass-wrap { perspective: 1200px; display: grid; place-items: center; position: relative; padding-top: 80px; }
+  .lanyard { position: absolute; top: -40px; width: 46px; height: 150px; background: repeating-linear-gradient(180deg, #111 0 10px, var(--gold) 10px 12px); border-radius: 2px; left: 50%; transform: translateX(-50%); }
+  .pass { width: 380px; border-radius: 22px; background: linear-gradient(160deg, #1f2024, #121315); box-shadow: 0 0 0 1px #35373c, 0 60px 100px -40px rgba(0,0,0,.9); transform-style: preserve-3d; transition: transform .15s ease-out; position: relative; overflow: hidden; z-index: 1; }
+  .pass .holo { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 20%, rgba(255,210,122,.32) 40%, rgba(160,220,255,.18) 50%, rgba(255,140,200,.18) 58%, transparent 75%); background-size: 250% 250%; background-position: var(--hx, 50%) var(--hy, 50%); mix-blend-mode: screen; pointer-events: none; }
+  .pass .slot { width: 70px; height: 12px; border-radius: 6px; background: #0b0b0c; margin: 18px auto 0; box-shadow: inset 0 1px 2px #000; }
+  .pass .band { margin-top: 18px; background: var(--gold); color: #111; text-align: center; font-weight: 700; font-size: 36px; letter-spacing: .06em; padding: 8px 0; }
+  .pass img { width: 100%; height: 300px; object-fit: cover; object-position: center 30%; }
+  .pass .info { padding: 20px 24px 24px; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: end; }
+  .pass .info h4 { font-size: 24px; letter-spacing: -.02em; }
+  .pass .barcode { grid-row: span 2; width: 70px; height: 54px; background: repeating-linear-gradient(90deg, #ece9e2 0 2px, transparent 2px 4px, #ece9e2 4px 5px, transparent 5px 8px); opacity: .85; }
+  .about h2 { font-size: clamp(40px, 4.6vw, 72px); line-height: .98; letter-spacing: -.035em; margin: 16px 0 26px; }
+  .about p { color: #b9b6ae; line-height: 1.8; margin-bottom: 14px; max-width: 600px; }
+  .credits { margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .credits div { padding: 18px 20px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); }
+  .credits div:nth-child(2n) { border-right: 0; } .credits div:nth-last-child(-n+2) { border-bottom: 0; }
+  .credits b { display: block; font-size: 18px; font-weight: 500; } .credits small { font-family: var(--mono); font-size: 11px; color: var(--mute); }
+
+  /* setlist bento */
+  .bento { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 240px; gap: 14px; }
+  .tile { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #000; }
+  .tile.w2 { grid-column: span 2; } .tile.h2 { grid-row: span 2; }
+  .tile img, .tile video { width: 100%; height: 100%; object-fit: cover; transition: transform 1s cubic-bezier(.2,.7,.2,1), filter .6s; filter: saturate(.9); }
+  .tile:hover img, .tile:hover video { transform: scale(1.06); filter: saturate(1.2); }
+  .tile .ov { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.5), transparent 30%, transparent 60%, rgba(0,0,0,.75)); padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+  .tile .ov .t { display: flex; justify-content: space-between; color: #ddd; }
+  .tile .ov h4 { font-family: var(--sans); font-size: 22px; letter-spacing: -.01em; text-transform: none; font-weight: 500; }
+  .tile.setlist { background: #f1ece0; color: #111; padding: 22px 24px; font-family: var(--mono); }
+  .tile.setlist h4 { font-family: var(--sans); font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 12px; }
+  .tile.setlist ol { list-style: none; counter-reset: s; }
+  .tile.setlist li { counter-increment: s; font-size: 14px; padding: 8px 0; border-bottom: 1px dashed rgba(0,0,0,.2); display: flex; justify-content: space-between; }
+  .tile.setlist li::before { content: counter(s, decimal-leading-zero) "  "; color: #a36f10; margin-right: 8px; }
+  .tile.setlist li span:first-child { flex: 1; }
+
+  /* cta */
+  .cta { text-align: center; padding: 160px 0; }
+  .power { width: 150px; height: 150px; border-radius: 50%; margin: 0 auto 46px; display: grid; place-items: center; background: radial-gradient(circle at 40% 35%, #2b2c30, #101113); box-shadow: 0 0 0 1px #3a3c41, 0 0 0 14px #141518, 0 0 0 15px #2a2c30, 0 0 80px 10px rgba(242,181,58,.25); cursor: pointer; transition: box-shadow .4s, transform .2s; animation: breathe 3s ease-in-out infinite; }
+  @keyframes breathe { 50% { box-shadow: 0 0 0 1px #3a3c41, 0 0 0 14px #141518, 0 0 0 15px #2a2c30, 0 0 120px 24px rgba(242,181,58,.45); } }
+  .power:active { transform: scale(.96); }
+  .power svg { width: 56px; height: 56px; stroke: var(--gold); filter: drop-shadow(0 0 8px var(--gold)); }
+  .cta h2 { font-size: clamp(54px, 8vw, 140px); line-height: .9; letter-spacing: -.045em; }
+  .cta p { color: var(--mute); margin: 24px auto 38px; max-width: 480px; line-height: 1.7; }
+  footer { border-top: 1px solid var(--line); padding: 26px 0; }
+  footer .wrap { display: flex; justify-content: space-between; }
+  .concept-tag { position: fixed; right: 18px; bottom: 18px; z-index: 90; background: var(--gold); color: #111; font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; padding: 10px 16px; border-radius: 8px; }
+  .rv { opacity: 0; transform: translateY(30px); transition: opacity .9s, transform .9s cubic-bezier(.2,.7,.2,1); } .rv.in { opacity: 1; transform: none; }
+
+  @media (max-width: 960px) {
+    .status nav, .status .tc, .status .right > .tag { display: none; } .status .btn { padding: 11px 14px; white-space: nowrap; }
+    .hero .grid, .about { grid-template-columns: 1fr; }
+    .wave { grid-template-columns: 1fr; } .vu { display: none; }
+    .readouts { grid-template-columns: 1fr 1fr; }
+    .mixer { grid-template-columns: 1fr; } .strip { border-right: 0; border-bottom: 1px solid var(--line); } .strip .body { height: auto; grid-template-columns: 1fr; } .fader { display: none; }
+    .bento { grid-template-columns: 1fr 1fr; } .head { flex-direction: column; align-items: start; }
+    .pass { width: 300px; }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .rv { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<header class="status"><div class="wrap">
+  <a class="logo" href="#"><i>WM</i>WM Music</a>
+  <nav><a href="#services">01 Services</a><a href="#about">02 Founder</a><a href="#work">03 Setlist</a><a href="#contact">04 Book</a></nav>
+  <div class="right"><span class="tag"><span class="led"></span>&nbsp; On air</span><span class="tc glow" id="tc">00:00:00:00</span><a class="btn btn-gold" href="#contact">Request a quote</a></div>
+</div></header>
+
+<section class="hero wrap" style="padding-bottom:40px">
+  <div class="grid">
+    <div>
+      <div class="tag">CH 01 · <b>WM Music Entertainment</b> · Bronx, NY</div>
+      <h1>Two decades.<br>Every cue,<br><span class="cue">on time.</span></h1>
+      <p>Live event technical production, professional audio and teleprompter operation from the crew behind some of Latin music’s biggest stages.</p>
+      <div class="ctas"><a class="btn btn-gold" href="#contact">▶ Request services</a><a class="btn btn-ghost" href="#work">See the setlist</a></div>
+    </div>
+    <div class="monitor">
+      <div class="bar"><span class="tag"><b>PROMPTER</b> · Live feed</span><span class="tag" id="spd">Speed 1.0×</span></div>
+      <div class="screen">
+        <video autoplay muted loop playsinline poster="/video/hero/booth.jpg"><source src="/video/hero/booth.mp4" type="video/mp4" /></video>
+        <div class="lines"><div class="roll" id="roll">
+          <div>WM Music Entertainment</div><div class="g">Two decades of experience.</div><div>One passion.</div><div class="g">No limits.</div><div>Live production</div><div>Pro audio</div><div class="g">Teleprompter</div><div>Touring support</div><div>Aventura · Romeo Santos</div><div>Grupo Vena · D Element</div><div class="g">Bronx, New York.</div><div>Worldwide.</div>
+        </div></div>
+        <div class="readline"></div>
+        <div class="scan"></div>
+        <div class="hud"><span>● REC</span><span id="tc2">00:00:00</span><span>1080p · 59.94</span></div>
+      </div>
+      <div class="foot"><span class="knob"><i style="--r:-40deg"></i>Gain</span><span class="knob"><i style="--r:20deg"></i>Speed</span><span class="knob"><i style="--r:70deg"></i>Mirror</span></div>
+    </div>
+  </div>
+  <div class="wave">
+    <span class="tag">Master<br><b>L / R</b></span>
+    <canvas id="wave"></canvas>
+    <div class="vu" id="vu"></div>
+  </div>
+</section>
+
+<section class="wrap" style="padding-top:60px">
+  <div class="readouts">
+    <div class="readout rv"><span class="tag ch">CH 01</span><b class="glow" data-n="20" data-s="+">00</b><span>Years in the music industry</span></div>
+    <div class="readout rv"><span class="tag ch">CH 02</span><b class="glow" data-n="10" data-p="~">00</b><span>Years on teleprompter for Romeo Santos</span></div>
+    <div class="readout rv"><span class="tag ch">CH 03</span><b class="glow" data-n="2016">0000</b><span>WM Music founded</span></div>
+    <div class="readout rv"><span class="tag ch">CH 04</span><b class="glow">NYC</b><span>Bronx based, touring worldwide</span></div>
+  </div>
+</section>
+
+<section class="wrap" id="services">
+  <div class="head rv"><div><div class="tag">01 · <b>Services</b></div><h2>Five channels.<br>One clean mix.</h2></div><p>From load-in to the last encore, we run the technical side so artists can focus on the performance. Hover a channel to bring it up.</p></div>
+  <div class="mixer" id="mixer">
+    <div class="strip" data-l=".86"><div class="top"><span class="ch">CH 01</span><span class="mute">SOLO</span></div><div class="body"><div><h3>Live Event Technical Production</h3><p>Planning and running the technical side of concerts and events, from stage setup to show call.</p></div><div class="fader"><i class="lvl"></i><i class="cap"></i></div></div><div class="name">Live</div></div>
+    <div class="strip" data-l=".72"><div class="top"><span class="ch">CH 02</span><span class="mute">SOLO</span></div><div class="body"><div><h3>Professional Audio</h3><p>Experienced sound engineering for live shows, rehearsals and special events.</p></div><div class="fader"><i class="lvl"></i><i class="cap"></i></div></div><div class="name">Sound</div></div>
+    <div class="strip" data-l=".94"><div class="top"><span class="ch">CH 03</span><span class="mute">SOLO</span></div><div class="body"><div><h3>Teleprompter Operation</h3><p>Arena-tested lyric and script prompting, synchronized with the show in real time.</p></div><div class="fader"><i class="lvl"></i><i class="cap"></i></div></div><div class="name">Prompter</div></div>
+    <div class="strip" data-l=".66"><div class="top"><span class="ch">CH 04</span><span class="mute">SOLO</span></div><div class="body"><div><h3>Touring Technical Support</h3><p>Reliable crew support on the road, city after city, night after night.</p></div><div class="fader"><i class="lvl"></i><i class="cap"></i></div></div><div class="name">Tour</div></div>
+    <div class="strip" data-l=".58"><div class="top"><span class="ch">CH 05</span><span class="mute">SOLO</span></div><div class="body"><div><h3>Entertainment Tech Consulting</h3><p>Guidance on gear, workflows and show technology for artists, venues and promoters.</p></div><div class="fader"><i class="lvl"></i><i class="cap"></i></div></div><div class="name">Consult</div></div>
+  </div>
+</section>
+
+<section class="wrap about" id="about">
+  <div class="pass-wrap">
+    <div class="lanyard"></div>
+    <div class="pass" id="pass">
+      <div class="slot"></div>
+      <div class="band">ALL ACCESS</div>
+      <img src="/images/founder-teleprompter.jpg" alt="Wilfredo Medina at the teleprompter" />
+      <div class="info"><h4>Wilfredo Medina</h4><span class="barcode"></span><span class="tag"><b>Founder</b> · Crew since 2000s</span></div>
+      <div class="holo"></div>
+    </div>
+  </div>
+  <div class="rv">
+    <div class="tag">02 · <b>The founder</b></div>
+    <h2>The professional<br><span class="glow">behind the show.</span></h2>
+    <p>With more than 20 years in the music industry, Wilfredo Medina specializes in sound, technology and live event technical operations. He began as a sound technician with Aventura in the group’s early years.</p>
+    <p>For about a decade he has run the teleprompter for Romeo Santos. As founder of WM Music Entertainment Corp., he brings two decades of technical excellence and a passion for music to every production.</p>
+    <div class="credits">
+      <div><b>Aventura</b><small>Sound technician · 2000s</small></div>
+      <div><b>Romeo Santos</b><small>Teleprompter · ~10 yrs</small></div>
+      <div><b>Golden Tour</b><small>Teleprompter · 2018</small></div>
+      <div><b>Grupo Vena · D Element</b><small>Collaborations</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="work">
+  <div class="head rv"><div><div class="tag">03 · <b>Portfolio</b></div><h2>Tonight’s setlist.</h2></div><p>Arenas, stadiums and festivals across the Americas.</p></div>
+  <div class="bento">
+    <div class="tile w2 h2 rv"><video autoplay muted loop playsinline src="/video/portfolio/arena-show.mp4" poster="/video/portfolio/arena-show.jpg"></video><div class="ov"><div class="t"><span><span class="led"></span> Rec</span><span>Arena show</span></div><h4>Under the lights</h4></div></div>
+    <div class="tile setlist h2 rv"><h4>Setlist</h4><ol><li><span>Load-in</span><span>08:00</span></li><li><span>Line check</span><span>13:30</span></li><li><span>Soundcheck</span><span>16:00</span></li><li><span>Prompter run</span><span>17:15</span></li><li><span>Doors</span><span>19:00</span></li><li><span>Show call</span><span>21:00</span></li><li><span>Encore</span><span>23:40</span></li><li><span>Load-out</span><span>00:30</span></li></ol></div>
+    <div class="tile rv"><img src="/images/stage-red-flames.jpg" alt="" /><div class="ov"><div class="t"><span>Track 02</span><span>Pyro</span></div><h4>Fire curtain</h4></div></div>
+    <div class="tile rv"><img src="/images/foh-green.jpg" alt="" /><div class="ov"><div class="t"><span>Track 03</span><span>FOH</span></div><h4>Front of house</h4></div></div>
+    <div class="tile w2 rv"><img src="/images/crew-romeo-tour.jpg" alt="" /><div class="ov"><div class="t"><span>Track 04</span><span>Crew</span></div><h4>Romeo Santos tour crew</h4></div></div>
+    <div class="tile rv"><video autoplay muted loop playsinline src="/video/portfolio/live-performance.mp4" poster="/video/portfolio/live-performance.jpg"></video><div class="ov"><div class="t"><span><span class="led"></span> Rec</span><span>Live</span></div><h4>Encore</h4></div></div>
+    <div class="tile rv"><img src="/images/stage-purple.jpg" alt="" /><div class="ov"><div class="t"><span>Track 06</span><span>Stage</span></div><h4>Purple wash</h4></div></div>
+  </div>
+</section>
+
+<section class="cta wrap" id="contact">
+  <div class="power" id="power"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M12 3v8" /><path d="M6.3 6.8a8 8 0 1 0 11.4 0" /></svg></div>
+  <div class="tag">04 · <b>Ready for soundcheck?</b></div>
+  <h2 style="margin-top:18px">Let’s run<br><span class="glow">your show.</span></h2>
+  <p>Planning a tour or a live event? Tell us about your production and we’ll put two decades of experience to work for you.</p>
+  <a class="btn btn-gold" href="#">▶ Start a conversation</a>
+</section>
+<footer><div class="wrap"><span class="tag">© WM Music Entertainment Corp. · Two decades of experience. One passion. No limits.</span><span class="tag">Concept C · Console</span></div></footer>
+<a class="concept-tag" href="/concepts/index.html">Concept C · Console</a>
+
+<script>
+  const $ = s => document.querySelector(s)
+  const pad = n => String(n).padStart(2, '0')
+  const t0 = performance.now()
+
+  // timecode
+  const tc = $('#tc'), tc2 = $('#tc2')
+  // teleprompter roll
+  const roll = $('#roll'), lines = [...roll.children]
+  const screen = document.querySelector('.screen')
+  // waveform + VU
+  const cv = $('#wave'), ctx = cv.getContext('2d'), vu = $('#vu')
+  for (let i = 0; i < 14; i++) vu.appendChild(document.createElement('span'))
+  const bars = [...vu.children]
+  const size = () => { cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio }
+  size(); addEventListener('resize', size)
+
+  const frame = now => {
+    const t = (now - t0) / 1000
+    const f = Math.floor((t % 1) * 30), s = Math.floor(t) % 60, m = Math.floor(t / 60) % 60
+    tc.textContent = `21:${pad(m + 4)}:${pad(s)}:${pad(f)}`; tc2.textContent = `${pad(m)}:${pad(s)}:${pad(f)}`
+
+    // roll the prompter text; whichever line crosses the read line lights up
+    const h = roll.scrollHeight / 2 > 0 ? roll.scrollHeight : 1, sh = screen.clientHeight
+    const y = (t * 38) % (h + sh) - sh * .5
+    roll.style.transform = `translate3d(0, ${-y + sh * .5}px, 0)`
+    const mid = sh * .5
+    lines.forEach(l => { const c = l.offsetTop - y + sh * .5 + l.offsetHeight / 2; l.classList.toggle('live', Math.abs(c - mid) < l.offsetHeight * .55) })
+
+    // waveform
+    const W = cv.width, H = cv.height
+    ctx.clearRect(0, 0, W, H)
+    const grad = ctx.createLinearGradient(0, 0, W, 0)
+    grad.addColorStop(0, 'rgba(242,181,58,.15)'); grad.addColorStop(.5, '#ffd27a'); grad.addColorStop(1, 'rgba(242,181,58,.15)')
+    ctx.fillStyle = grad
+    const n = 160, bw = W / n
+    let energy = 0
+    for (let i = 0; i < n; i++) {
+      const x = i / n
+      const a = Math.abs(Math.sin(x * 22 + t * 3) * .5 + Math.sin(x * 7 - t * 2.1) * .35 + Math.sin(x * 51 + t * 6) * .15)
+      const env = .35 + .65 * Math.abs(Math.sin(t * 1.7 + x * 3))
+      const v = a * env
+      energy += v
+      const bh = Math.max(2, v * H * .9)
+      ctx.fillRect(i * bw + bw * .2, (H - bh) / 2, bw * .6, bh)
+    }
+    energy /= n
+    bars.forEach((b, i) => { const v = Math.min(1, energy * 1.6 + .25 * Math.sin(t * 9 + i)); b.style.height = Math.max(6, v * 100 - Math.abs(i - 7) * 3) + '%' })
+    requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+
+  // reveal + count-up readouts + raise faders
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return
+    const el = e.target; el.classList.add('in'); io.unobserve(el)
+    const b = el.querySelector('[data-n]')
+    if (b) { const to = +b.dataset.n, len = b.textContent.length, st = performance.now(); const tick = n => { const p = Math.min(1, (n - st) / 1600); b.textContent = (b.dataset.p || '') + String(Math.round(to * (1 - Math.pow(1 - p, 3)))).padStart(len, '0') + (p === 1 ? (b.dataset.s || '') : ''); if (p < 1) requestAnimationFrame(tick) }; requestAnimationFrame(tick) }
+  }), { threshold: .3 })
+  document.querySelectorAll('.rv').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 80 + 'ms'; io.observe(el) })
+
+  const strips = [...document.querySelectorAll('.strip')]
+  const setF = (s, l) => { const fd = s.querySelector('.fader'), H = fd.clientHeight - 54; s.querySelector('.cap').style.bottom = 10 + l * H + 'px'; s.querySelector('.lvl').style.height = l * H + 'px' }
+  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { strips.forEach((s, i) => setTimeout(() => setF(s, +s.dataset.l), i * 120)); o.disconnect() } }), { threshold: .3 }).observe($('#mixer'))
+  strips.forEach(s => {
+    s.addEventListener('mouseenter', () => { s.classList.add('on'); setF(s, 1) })
+    s.addEventListener('mouseleave', () => { s.classList.remove('on'); setF(s, +s.dataset.l) })
+  })
+
+  // backstage pass tilts toward the cursor
+  const pass = $('#pass'), pw = pass.parentElement
+  pw.addEventListener('mousemove', e => {
+    const r = pass.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5
+    pass.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 18}deg)`
+    pass.style.setProperty('--hx', 50 + x * 120 + '%'); pass.style.setProperty('--hy', 50 + y * 120 + '%')
+  })
+  pw.addEventListener('mouseleave', () => { pass.style.transform = '' })
+  // idle sway so the pass is alive even without a mouse
+  let idle = true; pw.addEventListener('mouseenter', () => idle = false); pw.addEventListener('mouseleave', () => idle = true)
+  const sway = n => { if (idle) { const x = Math.sin(n / 1300) * .35, y = Math.cos(n / 1700) * .2; pass.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 18}deg)`; pass.style.setProperty('--hx', 50 + x * 120 + '%'); pass.style.setProperty('--hy', 50 + y * 120 + '%') } requestAnimationFrame(sway) }
+  requestAnimationFrame(sway)
+</script>
+</body>
+</html>

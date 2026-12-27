@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Design concepts · WM Music</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0b0b0c; color: #ece9e2; font-family: Inter, system-ui, sans-serif; padding: 60px 4vw; }
+  h1 { font-weight: 600; font-size: 34px; letter-spacing: -.02em; }
+  p { color: #8a8d93; margin: 10px 0 40px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+  a { color: inherit; text-decoration: none; border: 1px solid #2a2c30; border-radius: 16px; overflow: hidden; background: #141518; transition: transform .3s, border-color .3s; }
+  a:hover { transform: translateY(-4px); border-color: #d9a93a; }
+  img { width: 100%; display: block; aspect-ratio: 16/10; object-fit: cover; }
+  .t { padding: 18px 20px 22px; }
+  .t b { display: block; font-size: 18px; margin-bottom: 6px; }
+  .t span { color: #8a8d93; font-size: 14px; line-height: 1.6; }
+</style>
+</head>
+<body>
+  <h1>WM Music · three design concepts</h1>
+  <p>Homepage prototypes for review. Pick one (or mix pieces) and it becomes the real site.</p>
+  <div class="grid">
+    <a href="/concepts/ivory/index.html"><img src="/concepts/thumbs/ivory.jpg" alt="" /><div class="t"><b>A · Ivory &amp; Gold</b><span>Light, editorial luxury. Serif type, gold foil, arched video window, cursor-follow photos, sideways scrolling gallery.</span></div></a>
+    <a href="/concepts/spotlight/index.html"><img src="/concepts/thumbs/spotlight.jpg" alt="" /><div class="t"><b>B · Spotlight</b><span>Cinematic black and gold. The concert video plays inside giant “NO LIMITS” letters, then you fly through them into the show.</span></div></a>
+    <a href="/concepts/console/index.html"><img src="/concepts/thumbs/console.jpg" alt="" /><div class="t"><b>C · Console</b><span>Built from Wilfredo’s trade: a live teleprompter, running timecode, waveform, mixer faders for services and a 3D backstage pass.</span></div></a>
+  </div>
+</body>
+</html>
